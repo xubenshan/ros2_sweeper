@@ -3,16 +3,16 @@
 
 #include <gtest/gtest.h>
 
-using robot_cleaning_manager::should_retry_gap_plan_without_failure_exclusions;
+using robot_cleaning_manager::should_retry_gap_plan_without_exclusions;
 
-TEST(ReplanPolicy, RetriesGapPlanWithoutFailureExclusionsOnce)
+TEST(ReplanPolicy, RetriesGapPlanWithoutExclusionsOnce)
 {
-  EXPECT_TRUE(should_retry_gap_plan_without_failure_exclusions(true, false, true));
-  EXPECT_FALSE(should_retry_gap_plan_without_failure_exclusions(true, true, true));
+  EXPECT_TRUE(should_retry_gap_plan_without_exclusions(true, false, true));
+  EXPECT_FALSE(should_retry_gap_plan_without_exclusions(true, true, true));
 }
 
-TEST(ReplanPolicy, DoesNotRetryWithoutFailureExclusionsWhenNotApplicable)
+TEST(ReplanPolicy, DoesNotRetryWithoutExclusionsWhenNotApplicable)
 {
-  EXPECT_FALSE(should_retry_gap_plan_without_failure_exclusions(false, false, true));
-  EXPECT_FALSE(should_retry_gap_plan_without_failure_exclusions(true, false, false));
+  EXPECT_FALSE(should_retry_gap_plan_without_exclusions(false, false, true));
+  EXPECT_FALSE(should_retry_gap_plan_without_exclusions(true, false, false));
 }

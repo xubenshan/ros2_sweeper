@@ -106,7 +106,7 @@ public:
     defer_blocked_sweep_goals_(declare_parameter("defer_blocked_sweep_goals", false)),
     adjust_blocked_gap_goals_(declare_parameter("adjust_blocked_gap_goals", false)),
     early_gap_replan_(declare_parameter("early_gap_replan", true)),
-    max_gap_passes_(declare_parameter<int>("max_gap_passes", 3)),
+    max_gap_passes_(declare_parameter<int>("max_gap_passes", 4)),
     gap_failure_replan_threshold_(declare_parameter<int>("gap_failure_replan_threshold", 0)),
     event_log_capacity_(declare_parameter<int>("event_log_capacity", 500)),
     event_log_(static_cast<std::size_t>(std::max(1, event_log_capacity_))),
@@ -610,7 +610,7 @@ private:
     return task_ && generation_ == generation && accepts_result && !task_->is_canceling();
   }
 
-  void request_plan(bool gap, bool ignore_failure_exclusions = false)
+  void request_plan(bool gap, bool ignore_goal_exclusions = false)
   {
     const auto pose = position();
     record_event(gap ? "GAP_PLAN_REQUESTED" : "SWEEP_PLAN_REQUESTED", CleaningEvent::INFO,
@@ -633,22 +633,22 @@ private:
     context.covered = coverage_grid_;
     context.failure_exclusions = excluded_;
     context.deferred_gap_goals = deferred_gap_goals_;
-    context.current_path_size = current_.path.size();
-    context.ignore_failure_exclusions = ignore_failure_exclusions;
+    context.ignore_goal_exclusions = ignore_goal_exclusions;
     auto request = std::make_shared<Plan::Request>(planning_requests_.build(context));
     if (request->distance_budget_m > 0.0) {
       RCLCPP_INFO(get_logger(), "Remaining gap distance budget %.2f m", request->distance_budget_m);
     }
-    if (gap && !deferred_gap_goals_.empty() && deferred_gap_goals_.size() == current_.path.size()) {
-      // An entire pass was rejected before motion. Ask for an alternative
-      // once, without recording the live obstacle as a permanent failure.
-      RCLCPP_WARN(get_logger(), "Replanning around %zu deferred gap goals after no motion",
+    if (gap && !ignore_goal_exclusions && !deferred_gap_goals_.empty()) {
+      // Avoid the blocked approach for one plan. Later passes can reconsider it
+      // if the live obstacle moves or the approach changes.
+      RCLCPP_INFO(get_logger(), "Replanning around %zu deferred gap goals",
         deferred_gap_goals_.size());
     }
+    const auto exclusion_count = request->excluded.size();
     deferred_gap_goals_.clear();
     const auto generation = generation_;
     plan_->async_send_request(request,
-      [this, generation, gap, ignore_failure_exclusions](
+      [this, generation, gap, ignore_goal_exclusions, exclusion_count](
         rclcpp::Client<Plan>::SharedFuture future) {
         if (!planning(generation)) {
           return;
@@ -656,19 +656,19 @@ private:
         planning_in_flight_ = false;
         const auto response = future.get();
         if (!response->success || response->path.poses.empty()) {
-          if (should_retry_gap_plan_without_failure_exclusions(
-              gap, ignore_failure_exclusions, !excluded_.empty()))
+          if (should_retry_gap_plan_without_exclusions(
+              gap, ignore_goal_exclusions, exclusion_count != 0))
           {
             RCLCPP_WARN(get_logger(),
-              "Gap replan found no route with %zu failure exclusions; retrying without them",
-              excluded_.size());
+              "Gap replan found no route with %zu goal exclusions; retrying without them",
+              exclusion_count);
             request_plan(gap, true);
             return;
           }
           auto reason = response->reason.empty() ? std::string("Planner returned no route") :
             response->reason;
-          if (gap && ignore_failure_exclusions) {
-            reason = "No coverage route after retry without failed-waypoint exclusions: " + reason;
+          if (gap && ignore_goal_exclusions) {
+            reason = "No coverage route after retry without goal exclusions: " + reason;
           }
           record_event("PLANNING_FAILED", CleaningEvent::ERROR, reason, false);
           finish(TaskState::failed, reason);

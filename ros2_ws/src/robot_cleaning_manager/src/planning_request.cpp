@@ -39,15 +39,13 @@ robot_cleaning_interfaces::srv::PlanCoverage::Request PlanningRequestBuilder::bu
   request.gap_fill = context.gap_fill;
   request.target_coverage = context.target_coverage;
   request.covered = context.covered;
-  if (!context.ignore_failure_exclusions) {
+  if (!context.ignore_goal_exclusions) {
     request.excluded = context.failure_exclusions;
-  }
-  if (context.gap_fill && !context.deferred_gap_goals.empty() &&
-    context.deferred_gap_goals.size() == context.current_path_size)
-  {
-    request.excluded.insert(
-      request.excluded.end(), context.deferred_gap_goals.begin(),
-      context.deferred_gap_goals.end());
+    if (context.gap_fill) {
+      request.excluded.insert(
+        request.excluded.end(), context.deferred_gap_goals.begin(),
+        context.deferred_gap_goals.end());
+    }
   }
   if (context.gap_fill && options_.target_path_efficiency > 0.0 &&
     has_grid_geometry(context.covered))

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -29,8 +28,7 @@ struct PlanningRequestContext
   nav_msgs::msg::OccupancyGrid covered;
   std::vector<geometry_msgs::msg::Point> failure_exclusions;
   std::vector<geometry_msgs::msg::Point> deferred_gap_goals;
-  std::size_t current_path_size{0};
-  bool ignore_failure_exclusions{false};
+  bool ignore_goal_exclusions{false};
 };
 
 class PlanningRequestBuilder

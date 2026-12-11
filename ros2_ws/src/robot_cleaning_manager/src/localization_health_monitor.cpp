@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <future>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -14,6 +15,7 @@
 #include <nav_msgs/msg/odometry.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <robot_cleaning_interfaces/msg/localization_health.hpp>
+#include <std_srvs/srv/empty.hpp>
 #include <tf2/exceptions.hpp>
 #include <tf2_ros/buffer.hpp>
 #include <tf2_ros/transform_listener.hpp>
@@ -23,6 +25,7 @@ namespace robot_cleaning_manager
 using namespace std::chrono_literals;
 using Health = robot_cleaning_interfaces::msg::LocalizationHealth;
 using PoseWithCovariance = geometry_msgs::msg::PoseWithCovarianceStamped;
+using NoMotionUpdate = std_srvs::srv::Empty;
 
 class LocalizationHealthMonitor : public rclcpp::Node
 {
@@ -67,11 +70,20 @@ public:
         last_pose_stamp_ = stamped ?
           rclcpp::Time(msg->header.stamp, get_clock()->get_clock_type()) : now();
       });
+    if (covariance_required_) {
+      nomotion_client_ = create_client<NoMotionUpdate>("request_nomotion_update");
+    }
     odom_sub_ = create_subscription<nav_msgs::msg::Odometry>(
       "odom", rclcpp::SensorDataQoS(), [this](nav_msgs::msg::Odometry::ConstSharedPtr msg) {
         const auto & twist = msg->twist.twist;
-        moving_ = std::hypot(twist.linear.x, twist.linear.y) > moving_linear_threshold_ ||
-          std::abs(twist.angular.z) > moving_angular_threshold_;
+        const auto speed = std::hypot(twist.linear.x, twist.linear.y);
+        const auto turn_rate = std::abs(twist.angular.z);
+        moving_ = speed > moving_linear_threshold_ || turn_rate > moving_angular_threshold_;
+        if (std::isfinite(speed) && std::isfinite(turn_rate) && !moving_) {
+          last_stopped_odom_ = std::chrono::steady_clock::now();
+        } else {
+          last_stopped_odom_.reset();
+        }
       });
     timer_ = create_wall_timer(100ms, std::bind(&LocalizationHealthMonitor::evaluate, this));
   }
@@ -114,7 +126,8 @@ private:
     const LocalizationObservation observation{
       covariance_required_, pose_received_, pose_fresh, transform_available,
       covariance_valid_, covariance_xy_, recovery_evidence};
-    const auto decision = evaluator_.update(observation, std::chrono::steady_clock::now());
+    const auto steady_now = std::chrono::steady_clock::now();
+    const auto decision = evaluator_.update(observation, steady_now);
 
     if (decision.changed && decision.state == LocalizationState::lost) {
       lost_pose_generation_ = pose_generation_;
@@ -132,6 +145,8 @@ private:
     message.reason = decision.reason;
     health_pub_->publish(message);
 
+    refresh_amcl_while_stopped(decision.state, transform_available, transform_age_s, steady_now);
+
     if (decision.changed) {
       const auto name = localization_state_name(decision.state);
       if (decision.state == LocalizationState::lost) {
@@ -140,6 +155,40 @@ private:
         RCLCPP_INFO(get_logger(), "Localization %s: %s", name, decision.reason.c_str());
       }
     }
+  }
+
+  void refresh_amcl_while_stopped(
+    LocalizationState state, bool transform_available, double transform_age_s,
+    std::chrono::steady_clock::time_point now)
+  {
+    if (!nomotion_client_) {
+      return;
+    }
+
+    // Keep at most one outstanding request even when AMCL stops answering.
+    if (pending_nomotion_update_) {
+      if (pending_nomotion_update_->wait_for(0s) == std::future_status::ready) {
+        pending_nomotion_update_.reset();
+      } else if (now - last_nomotion_request_ >= 1s) {
+        nomotion_client_->remove_pending_request(pending_nomotion_update_->request_id);
+        pending_nomotion_update_.reset();
+      }
+    }
+
+    if (state != LocalizationState::lost || !last_stopped_odom_ ||
+      now - *last_stopped_odom_ > 500ms || !transform_available ||
+      transform_age_s > pose_timeout_s_ || pending_nomotion_update_ ||
+      now - last_nomotion_request_ < 1s || !nomotion_client_->service_is_ready())
+    {
+      return;
+    }
+
+    // AMCL normally waits for motion before processing a new scan. A stopped robot
+    // needs fresh AMCL measurements to satisfy the existing recovery checks.
+    last_nomotion_request_ = now;
+    pending_nomotion_update_.emplace(
+      nomotion_client_->async_send_request(std::make_shared<NoMotionUpdate::Request>()));
+    RCLCPP_DEBUG(get_logger(), "Requested a stationary AMCL update during localization recovery");
   }
 
   double lost_threshold() const
@@ -155,6 +204,10 @@ private:
   const std::string map_frame_;
   const std::string base_frame_;
   bool moving_{false};
+  std::optional<std::chrono::steady_clock::time_point> last_stopped_odom_;
+  std::chrono::steady_clock::time_point last_nomotion_request_{};
+  rclcpp::Client<NoMotionUpdate>::SharedPtr nomotion_client_;
+  std::optional<rclcpp::Client<NoMotionUpdate>::FutureAndRequestId> pending_nomotion_update_;
   bool pose_received_{false};
   bool covariance_valid_{false};
   double covariance_xy_{0.0};

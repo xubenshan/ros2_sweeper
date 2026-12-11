@@ -46,27 +46,27 @@ TEST(PlanningRequest, ComputesGapBudgetFromTargetAreaAndDistance)
   EXPECT_NEAR(request.distance_budget_m, 0.68125, 1e-6);
 }
 
-TEST(PlanningRequest, AppliesMinimumBudgetAndDeferredWholePassExclusions)
+TEST(PlanningRequest, AppliesMinimumBudgetAndAvoidsPreviouslyDeferredGoals)
 {
   PlanningRequestBuilder builder({0.20, 0.80, 0.50});
   PlanningRequestContext context;
   context.gap_fill = true;
   context.covered = grid();
   context.distance_traveled_m = 5.0;
-  context.current_path_size = 2;
   context.deferred_gap_goals.resize(2);
   const auto request = builder.build(context);
   EXPECT_DOUBLE_EQ(request.distance_budget_m, 0.50);
   EXPECT_EQ(request.excluded.size(), 2U);
 }
 
-TEST(PlanningRequest, CanRetryWithoutNavigationFailureExclusions)
+TEST(PlanningRequest, CanRetryWithoutNavigationFailureAndDeferredGoalExclusions)
 {
   PlanningRequestBuilder builder({0.20, 0.0, 0.50});
   PlanningRequestContext context;
   context.gap_fill = true;
   context.failure_exclusions.resize(3);
-  context.ignore_failure_exclusions = true;
+  context.deferred_gap_goals.resize(2);
+  context.ignore_goal_exclusions = true;
   const auto request = builder.build(context);
   EXPECT_TRUE(request.excluded.empty());
 }
