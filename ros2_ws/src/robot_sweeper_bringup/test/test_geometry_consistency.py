@@ -12,7 +12,7 @@ import yaml
 
 
 SOURCE_ROOT = Path(os.environ['SWEEPER_SOURCE_ROOT'])
-MODEL_ROOT = SOURCE_ROOT / 'upstream' / 'oomwoo_ws' / 'oomwoo-one'
+MODEL_ROOT = SOURCE_ROOT / 'oomwoo_ws' / 'oomwoo-one'
 GEOMETRY_FILE = MODEL_ROOT / 'config' / 'robot_geometry.yaml'
 ROBOT_XACRO = MODEL_ROOT / 'urdf' / 'robot.urdf.xacro'
 LAUNCH_FILE = SOURCE_ROOT / 'robot_sweeper_bringup' / 'launch' / 'sweeper.launch.py'
@@ -125,7 +125,7 @@ def test_runtime_configs_do_not_redeclare_physical_geometry():
 
     nav_files = [
         MODEL_ROOT / 'config' / 'navigation.yaml',
-        SOURCE_ROOT / 'upstream' / 'oomwoo_ws' / 'oomwoo-ros2-tools' /
+        SOURCE_ROOT / 'oomwoo_ws' / 'oomwoo-ros2-tools' /
         'src' / 'oomwoo_sim_support' / 'config' / 'nav2_params.yaml',
     ]
     for nav_file in nav_files:
