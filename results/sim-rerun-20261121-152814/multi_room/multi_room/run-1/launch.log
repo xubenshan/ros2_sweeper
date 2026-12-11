@@ -1,0 +1,834 @@
+[INFO] [launch]: All log files can be found below /home/xbs/.ros/log/2026-11-21-15-28-22-983066-ubuntu24.04-841410
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gazebo-1]: process started with pid [841423]
+[INFO] [robot_state_publisher-2]: process started with pid [841424]
+[INFO] [parameter_bridge-3]: process started with pid [841426]
+[INFO] [create-4]: process started with pid [841427]
+[robot_state_publisher-2] [INFO] [1795246103.456653411] [robot_state_publisher]: Robot initialized
+[create-4] [INFO] [1795246103.484350142] [ros_gz_sim]: Waiting messages on topic [robot_description].
+[create-4] [INFO] [1795246104.009905514] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-4]: process has finished cleanly [pid 841427]
+[INFO] [map_server-5]: process started with pid [841584]
+[INFO] [amcl-6]: process started with pid [841585]
+[INFO] [lifecycle_manager-7]: process started with pid [841586]
+[INFO] [initialpose_pub-8]: process started with pid [841587]
+[INFO] [cmd_vel_arbiter-9]: process started with pid [841588]
+[INFO] [localization_health_monitor_node-10]: process started with pid [841589]
+[INFO] [coverage_planner_node-11]: process started with pid [841590]
+[INFO] [cleaning_task_manager_node-12]: process started with pid [841591]
+[INFO] [ground_truth-13]: process started with pid [841592]
+[INFO] [coverage_meter-14]: process started with pid [841595]
+[lifecycle_manager-7] [INFO] [1795246104.209868050] [lifecycle_manager_localization]: Creating
+[lifecycle_manager-7] [INFO] [1795246104.215545642] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[map_server-5] [INFO] [1795246104.238859695] [map_server]: 
+[map_server-5] 	map_server lifecycle node launched. 
+[map_server-5] 	Waiting on external lifecycle transitions to activate
+[map_server-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-5] [INFO] [1795246104.239395093] [map_server]: Creating
+[amcl-6] [INFO] [1795246104.280855465] [amcl]: 
+[amcl-6] 	amcl lifecycle node launched. 
+[amcl-6] 	Waiting on external lifecycle transitions to activate
+[amcl-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[amcl-6] [INFO] [1795246104.281381530] [amcl]: Creating
+[cleaning_task_manager_node-12] [INFO] [1795246104.331785378] [cleaning_task_manager]: task= state=IDLE completed=0 next=0/0
+[lifecycle_manager-7] [INFO] [1795246104.356427385] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-7] [INFO] [1795246104.356503715] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[map_server-5] [INFO] [1795246104.561295456] [map_server]: Configuring
+[map_server-5] [INFO] [1795246104.561433576] [map_io]: Loading yaml file: /home/xbs/ros2_sweeper_resume_project/results/sim-rerun-20261121-152814/multi_room/multi_room/run-1/map.yaml
+[map_server-5] [INFO] [1795246104.561783480] [map_io]: resolution: 0.05
+[map_server-5] [INFO] [1795246104.561789355] [map_io]: origin[0]: -1.8
+[map_server-5] [INFO] [1795246104.561791147] [map_io]: origin[1]: -1.3
+[map_server-5] [INFO] [1795246104.561792813] [map_io]: origin[2]: 0
+[map_server-5] [INFO] [1795246104.561794730] [map_io]: free_thresh: 0.196
+[map_server-5] [INFO] [1795246104.561796438] [map_io]: occupied_thresh: 0.65
+[map_server-5] [INFO] [1795246104.561798480] [map_io]: mode: trinary
+[map_server-5] [INFO] [1795246104.561800646] [map_io]: negate: 0
+[map_server-5] [INFO] [1795246104.562080262] [map_io]: Loading image_file: /home/xbs/ros2_sweeper_resume_project/results/sim-rerun-20261121-152814/multi_room/multi_room/run-1/map.pgm
+[map_server-5] [INFO] [1795246104.562355335] [map_io]: Read map /home/xbs/ros2_sweeper_resume_project/results/sim-rerun-20261121-152814/multi_room/multi_room/run-1/map.pgm: 72 X 52 map @ 0.05 m/cell
+[lifecycle_manager-7] [INFO] [1795246104.572477354] [lifecycle_manager_localization]: [34m[1mConfiguring amcl[0m[0m
+[amcl-6] [INFO] [1795246104.572845424] [amcl]: Configuring
+[amcl-6] [INFO] [1795246104.572935921] [amcl]: initTransforms
+[amcl-6] [INFO] [1795246104.595857280] [amcl]: initPubSub
+[parameter_bridge-3] [INFO] [1795246104.603984785] [ros_gz_bridge]: Creating GZ->ROS Bridge: [clock (gz.msgs.Clock) -> clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.614977314] [ros_gz_bridge]: Creating GZ->ROS Bridge: [joint_states (gz.msgs.Model) -> joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[amcl-6] [INFO] [1795246104.616257519] [amcl]: Subscribed to map topic.
+[parameter_bridge-3] [INFO] [1795246104.627404376] [ros_gz_bridge]: Creating GZ->ROS Bridge: [imu (gz.msgs.IMU) -> imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[lifecycle_manager-7] [INFO] [1795246104.628200431] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[map_server-5] [INFO] [1795246104.629097233] [map_server]: Activating
+[map_server-5] [INFO] [1795246104.629249478] [map_server]: Creating bond (map_server) to lifecycle manager.
+[amcl-6] [INFO] [1795246104.629760043] [amcl]: Received a 72 X 52 map @ 0.050 m/pix
+[coverage_meter-14] [INFO] [1795246104.632358743] [coverage_meter]: coverage_meter up; waiting for /map + truth
+[parameter_bridge-3] [INFO] [1795246104.636145401] [ros_gz_bridge]: Creating GZ->ROS Bridge: [odom (gz.msgs.Odometry) -> odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.639977100] [ros_gz_bridge]: Creating GZ->ROS Bridge: [odom_wheel (gz.msgs.Odometry) -> odom_wheel (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.648193477] [ros_gz_bridge]: Creating GZ->ROS Bridge: [odom_truth (gz.msgs.Odometry) -> odom_truth (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.652814355] [ros_gz_bridge]: Creating GZ->ROS Bridge: [tf (gz.msgs.Pose_V) -> tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.659131091] [ros_gz_bridge]: Creating ROS->GZ Bridge: [cmd_vel (geometry_msgs/msg/Twist) -> cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.664997218] [ros_gz_bridge]: Creating GZ->ROS Bridge: [scan (gz.msgs.LaserScan) -> scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.667258180] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/default/model/oomwoo_one/link/base_footprint/sensor/bumper_left/contact (gz.msgs.Contacts) -> bumper_left/contact (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.672579034] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/default/model/oomwoo_one/link/base_footprint/sensor/bumper_right/contact (gz.msgs.Contacts) -> bumper_right/contact (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.675339228] [ros_gz_bridge]: Creating GZ->ROS Bridge: [range_left (gz.msgs.LaserScan) -> range_left (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.678830397] [ros_gz_bridge]: Creating GZ->ROS Bridge: [range_right (gz.msgs.LaserScan) -> range_right (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.680328094] [ros_gz_bridge]: Creating GZ->ROS Bridge: [tof_front/points (gz.msgs.PointCloudPacked) -> tof_front/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.684395284] [ros_gz_bridge]: Creating GZ->ROS Bridge: [camera/image (gz.msgs.Image) -> camera/image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.688200567] [ros_gz_bridge]: Creating GZ->ROS Bridge: [camera/camera_info (gz.msgs.CameraInfo) -> camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795246104.693048562] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[ground_truth-13] [INFO] [1795246104.708095240] [ground_truth]: ground_truth up (teleport-aware odom truth)
+[lifecycle_manager-7] [INFO] [1795246104.741241697] [lifecycle_manager_localization]: Server map_server connected with bond.
+[lifecycle_manager-7] [INFO] [1795246104.741470439] [lifecycle_manager_localization]: [34m[1mActivating amcl[0m[0m
+[amcl-6] [INFO] [1795246104.742868390] [amcl]: Activating
+[amcl-6] [INFO] [1795246104.742911347] [amcl]: initialPoseReceived
+[amcl-6] [INFO] [1795246104.742987052] [amcl]: Setting pose (0.000000): -1.080 0.250 0.000
+[amcl-6] [INFO] [1795246104.743377580] [amcl]: Creating bond (amcl) to lifecycle manager.
+[lifecycle_manager-7] [INFO] [1795246104.851242404] [lifecycle_manager_localization]: Server amcl connected with bond.
+[lifecycle_manager-7] [INFO] [1795246104.851287944] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-7] [INFO] [1795246104.851293443] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[coverage_meter-14] [INFO] [1795246104.889013072] [coverage_meter]: map 72x52 @ 0.050m, 2522 free cells (reachable set computed at first truth pose)
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="range_left"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="range_right"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="imu"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="laser_scan_sensor"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+[ground_truth-13] [INFO] [1795246106.288568187] [ground_truth]: ground_truth: using /odom_truth as truth (wheel-odom mode)
+[coverage_meter-14] [INFO] [1795246106.293884167] [coverage_meter]: serviceable cells from start (30, 14): 1750 (raw reachable 2522, edge_margin 0.15m deferred to floor-care)
+[amcl-6] [INFO] [1795246106.490258804] [amcl]: createLaserObject
+[localization_health_monitor_node-10] [INFO] [1795246106.513327493] [localization_health_monitor]: Localization DEGRADED: map-to-base transform unavailable
+[coverage_meter-14] [INFO] [1795246107.266137826] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=1.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[initialpose_pub-8] [INFO] [1795246107.278181945] [initialpose_pub]: AMCL localized after 0.5s (0 backstop seed(s)) — releasing navigation
+[INFO] [initialpose_pub-8]: process has finished cleanly [pid 841587]
+[INFO] [controller_server-15]: process started with pid [841854]
+[INFO] [planner_server-16]: process started with pid [841855]
+[INFO] [behavior_server-17]: process started with pid [841856]
+[INFO] [bt_navigator-18]: process started with pid [841857]
+[INFO] [lifecycle_manager-19]: process started with pid [841858]
+[bt_navigator-18] [INFO] [1795246107.522044714] [bt_navigator]: 
+[bt_navigator-18] 	bt_navigator lifecycle node launched. 
+[bt_navigator-18] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-18] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-18] [INFO] [1795246107.524547668] [bt_navigator]: Creating
+[behavior_server-17] [INFO] [1795246107.537022146] [behavior_server]: 
+[behavior_server-17] 	behavior_server lifecycle node launched. 
+[behavior_server-17] 	Waiting on external lifecycle transitions to activate
+[behavior_server-17] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-19] [INFO] [1795246107.556652124] [lifecycle_manager_navigation]: Creating
+[lifecycle_manager-19] [INFO] [1795246107.561026137] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[controller_server-15] [INFO] [1795246107.583089820] [controller_server]: 
+[controller_server-15] 	controller_server lifecycle node launched. 
+[controller_server-15] 	Waiting on external lifecycle transitions to activate
+[controller_server-15] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-15] [INFO] [1795246107.591290699] [controller_server]: Creating controller server
+[planner_server-16] [INFO] [1795246107.593412999] [planner_server]: 
+[planner_server-16] 	planner_server lifecycle node launched. 
+[planner_server-16] 	Waiting on external lifecycle transitions to activate
+[planner_server-16] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-16] [INFO] [1795246107.595442095] [planner_server]: Creating
+[controller_server-15] [INFO] [1795246107.600469668] [local_costmap.local_costmap]: 
+[controller_server-15] 	local_costmap lifecycle node launched. 
+[controller_server-15] 	Waiting on external lifecycle transitions to activate
+[controller_server-15] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-15] [INFO] [1795246107.601346429] [local_costmap.local_costmap]: Creating Costmap
+[planner_server-16] [INFO] [1795246107.620495340] [global_costmap.global_costmap]: 
+[planner_server-16] 	global_costmap lifecycle node launched. 
+[planner_server-16] 	Waiting on external lifecycle transitions to activate
+[planner_server-16] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-16] [INFO] [1795246107.621512887] [global_costmap.global_costmap]: Creating Costmap
+[lifecycle_manager-19] [INFO] [1795246107.842002644] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-19] [INFO] [1795246107.842051976] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-15] [INFO] [1795246107.842458045] [controller_server]: Configuring controller interface
+[controller_server-15] [INFO] [1795246107.842480544] [controller_server]: getting progress checker plugins..
+[controller_server-15] [INFO] [1795246107.842725702] [controller_server]: getting goal checker plugins..
+[controller_server-15] [INFO] [1795246107.842802866] [controller_server]: Controller frequency set to 5.0000Hz
+[controller_server-15] [INFO] [1795246107.842841448] [local_costmap.local_costmap]: Configuring
+[controller_server-15] [INFO] [1795246107.855474129] [local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[controller_server-15] [INFO] [1795246107.861424129] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[controller_server-15] [INFO] [1795246107.865356782] [local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[controller_server-15] [INFO] [1795246107.865437946] [local_costmap.local_costmap]: Using plugin "voxel_layer"
+[controller_server-15] [INFO] [1795246107.865869931] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[controller_server-15] [INFO] [1795246107.875537216] [local_costmap.local_costmap]: Initialized plugin "voxel_layer"
+[controller_server-15] [INFO] [1795246107.875571424] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-15] [INFO] [1795246107.876241692] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-15] [INFO] [1795246107.901323478] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-15] [INFO] [1795246107.901507804] [controller_server]: Controller Server has progress_checker  progress checkers available.
+[controller_server-15] [INFO] [1795246107.902165073] [controller_server]: Created goal checker : goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-15] [INFO] [1795246107.902374691] [controller_server]: Created goal checker : coverage_gap_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-15] [INFO] [1795246107.902479812] [controller_server]: Controller Server has goal_checker coverage_gap_checker  goal checkers available.
+[controller_server-15] [INFO] [1795246107.903482985] [controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-15] [INFO] [1795246107.906898782] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-19] [INFO] [1795246107.925815784] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-16] [INFO] [1795246107.926823749] [planner_server]: Configuring
+[planner_server-16] [INFO] [1795246107.926875330] [global_costmap.global_costmap]: Configuring
+[planner_server-16] [INFO] [1795246107.940662429] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-16] [INFO] [1795246107.951870286] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[planner_server-16] [INFO] [1795246107.955909602] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-16] [INFO] [1795246107.955940559] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[planner_server-16] [INFO] [1795246107.956398127] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[planner_server-16] [INFO] [1795246107.961566487] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[planner_server-16] [INFO] [1795246107.961718273] [global_costmap.global_costmap]: Using plugin "voxel_layer"
+[planner_server-16] [INFO] [1795246107.962024679] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[planner_server-16] [INFO] [1795246107.973535275] [global_costmap.global_costmap]: Initialized plugin "voxel_layer"
+[planner_server-16] [INFO] [1795246107.973575107] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-16] [INFO] [1795246107.974844396] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-16] [INFO] [1795246107.993126504] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 72 X 52 at 0.050000 m/pix
+[planner_server-16] [INFO] [1795246107.993191668] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[planner_server-16] [INFO] [1795246107.993216625] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795246107.994742988] [planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-19] [INFO] [1795246108.012535906] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-17] [INFO] [1795246108.013091053] [behavior_server]: Configuring
+[behavior_server-17] [INFO] [1795246108.023089744] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors::Spin
+[behavior_server-17] [INFO] [1795246108.024755769] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors::BackUp
+[behavior_server-17] [INFO] [1795246108.025898895] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors::DriveOnHeading
+[behavior_server-17] [INFO] [1795246108.027407842] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors::Wait
+[behavior_server-17] [INFO] [1795246108.028419807] [behavior_server]: Creating behavior plugin assisted_teleop of type nav2_behaviors::AssistedTeleop
+[behavior_server-17] [INFO] [1795246108.045354255] [behavior_server]: Configuring spin
+[behavior_server-17] [INFO] [1795246108.059207144] [behavior_server]: Configuring backup
+[behavior_server-17] [INFO] [1795246108.067821633] [behavior_server]: Configuring drive_on_heading
+[behavior_server-17] [INFO] [1795246108.073903545] [behavior_server]: Configuring wait
+[behavior_server-17] [INFO] [1795246108.079494557] [behavior_server]: Configuring assisted_teleop
+[lifecycle_manager-19] [INFO] [1795246108.089358544] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-18] [INFO] [1795246108.090106101] [bt_navigator]: Configuring
+[bt_navigator-18] [INFO] [1795246108.099168117] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
+[bt_navigator-18] [WARN] [1795246108.105124366] [bt_navigator]: Error_code parameters were not set. Using default values of: follow_path_error_code compute_path_error_code
+[bt_navigator-18] Make sure these match your BT and there are not other sources of error codes youreported to your application
+[bt_navigator-18] [INFO] [1795246108.202165462] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
+[lifecycle_manager-19] [INFO] [1795246108.227703733] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-15] [INFO] [1795246108.228082303] [controller_server]: Activating
+[controller_server-15] [INFO] [1795246108.228127052] [local_costmap.local_costmap]: Activating
+[controller_server-15] [INFO] [1795246108.228134926] [local_costmap.local_costmap]: Checking transform
+[controller_server-15] [INFO] [1795246108.228169800] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "base_link" passed to canTransform argument source_frame - frame does not exist
+[coverage_meter-14] [INFO] [1795246108.266118427] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=2.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246108.728252925] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "base_link" passed to canTransform argument source_frame - frame does not exist
+[controller_server-15] [INFO] [1795246109.228564635] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "base_link" passed to canTransform argument source_frame - frame does not exist
+[coverage_meter-14] [INFO] [1795246109.265797123] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=3.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246109.728783235] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "base_link" passed to canTransform argument source_frame - frame does not exist
+[controller_server-15] [INFO] [1795246110.228379199] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Could not find a connection between 'odom' and 'base_link' because they are not part of the same tree.Tf has two or more unconnected trees.
+[coverage_meter-14] [INFO] [1795246110.267326753] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=4.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246110.728394244] [local_costmap.local_costmap]: start
+[controller_server-15] [INFO] [1795246110.931298393] [controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-15] [INFO] [1795246110.931471720] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795246110.937714085] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-16] [INFO] [1795246110.938133737] [planner_server]: Activating
+[planner_server-16] [INFO] [1795246110.938205985] [global_costmap.global_costmap]: Activating
+[planner_server-16] [INFO] [1795246110.938226942] [global_costmap.global_costmap]: Checking transform
+[planner_server-16] [INFO] [1795246110.938288815] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 4.660000 but the earliest data is at time 6.800000, when looking up transform from frame [base_link] to frame [map]
+[coverage_meter-14] [INFO] [1795246111.266409427] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=5.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[amcl-6] [INFO] [1795246111.285393514] [amcl]: Message Filter dropping message: frame 'base_scan' at time 0.010 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-16] [INFO] [1795246111.438428957] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 5.160000 but the earliest data is at time 6.800000, when looking up transform from frame [base_link] to frame [map]
+[localization_health_monitor_node-10] [INFO] [1795246111.512398079] [localization_health_monitor]: Localization HEALTHY: transient localization degradation cleared
+[planner_server-16] [INFO] [1795246111.938396940] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 5.660000 but the earliest data is at time 6.800000, when looking up transform from frame [base_link] to frame [map]
+[coverage_meter-14] [INFO] [1795246112.336262089] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=6.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795246112.438772594] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 6.100000 but the earliest data is at time 6.800000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795246112.938545354] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 6.600000 but the earliest data is at time 6.800000, when looking up transform from frame [base_link] to frame [map]
+[coverage_meter-14] [INFO] [1795246113.336405020] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=7.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795246113.438749535] [global_costmap.global_costmap]: start
+[planner_server-16] [INFO] [1795246113.942305768] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795246113.943777675] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795246113.954278517] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-17] [INFO] [1795246113.954820915] [behavior_server]: Activating
+[behavior_server-17] [INFO] [1795246113.954859830] [behavior_server]: Activating spin
+[behavior_server-17] [INFO] [1795246113.954906620] [behavior_server]: Activating backup
+[behavior_server-17] [INFO] [1795246113.954932202] [behavior_server]: Activating drive_on_heading
+[behavior_server-17] [INFO] [1795246113.955021449] [behavior_server]: Activating wait
+[behavior_server-17] [INFO] [1795246113.955046615] [behavior_server]: Activating assisted_teleop
+[behavior_server-17] [INFO] [1795246113.955082697] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795246113.960578339] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-18] [INFO] [1795246113.961459808] [bt_navigator]: Activating
+[bt_navigator-18] [INFO] [1795246114.072979589] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795246114.079846350] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[coverage_meter-14] [INFO] [1795246114.337119931] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=8.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246115.336345060] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=9.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[cleaning_task_manager_node-12] [INFO] [1795246115.443487292] [cleaning_task_manager]: task=multi_room-101-1795246115 state=WAITING_MAP completed=0 next=0/0
+[cleaning_task_manager_node-12] [INFO] [1795246115.532317201] [cleaning_task_manager]: task=multi_room-101-1795246115 state=PLANNING completed=0 next=0/0
+[coverage_planner_node-11] [INFO] [1795246115.535818705] [coverage_planner]: Tracking 1750 target cells with edge_margin=0.15 m
+[cleaning_task_manager_node-12] [INFO] [1795246115.536752505] [cleaning_task_manager]: task=multi_room-101-1795246115 state=PLANNING completed=0 next=0/0
+[coverage_planner_node-11] [INFO] [1795246115.537955547] [coverage_planner]: Planning with 93 additional live obstacle cells
+[coverage_meter-14] [INFO] [1795246116.336816437] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=10.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246117.336163228] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=11.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246118.337238915] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=12.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_planner_node-11] [INFO] [1795246118.499571580] [coverage_planner]: algorithm=optimized gap_fill=0 waypoints=34 planned_m=11.17: Selected sweep lanes by travel and predicted missed floor
+[cleaning_task_manager_node-12] [INFO] [1795246118.502277195] [cleaning_task_manager]: task=multi_room-101-1795246115 state=RUNNING completed=0 next=0/34
+[coverage_meter-14] [INFO] [1795246118.503446321] [coverage_meter]: cleaning job active: path/time accounting reset
+[cleaning_task_manager_node-12] [INFO] [1795246118.532140409] [cleaning_task_manager]: NavigateToPose goal=(-1.175, 0.625) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246118.533450906] [bt_navigator]: Begin navigating from current location (-1.08, 0.25) to (-1.17, 0.63)
+[controller_server-15] [INFO] [1795246118.546451663] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-15] [WARN] [1795246118.546497370] [controller_server]: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+[localization_health_monitor_node-10] [INFO] [1795246118.612414377] [localization_health_monitor]: Localization DEGRADED: localization pose stale while robot is moving
+[localization_health_monitor_node-10] [INFO] [1795246118.812377279] [localization_health_monitor]: Localization HEALTHY: transient localization degradation cleared
+[coverage_meter-14] [INFO] [1795246119.337542754] [coverage_meter]: COVERAGE_REPORT coverage=0.0280 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=10.94 reachable_cells=1750 sim_t=0.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246119.747031077] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246120.337275987] [coverage_meter]: COVERAGE_REPORT coverage=0.0331 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.05 ideal_m=10.94 reachable_cells=1750 sim_t=1.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246120.748106113] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246121.337398539] [coverage_meter]: COVERAGE_REPORT coverage=0.0537 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.21 ideal_m=10.94 reachable_cells=1750 sim_t=2.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246121.746855896] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246122.337573672] [coverage_meter]: COVERAGE_REPORT coverage=0.0589 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.31 ideal_m=10.94 reachable_cells=1750 sim_t=3.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246122.546952823] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246122.573941433] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246122.632176049] [cleaning_task_manager]: NavigateToPose goal=(-1.275, 0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246122.633402340] [bt_navigator]: Begin navigating from current location (-1.11, 0.57) to (-1.27, 0.73)
+[controller_server-15] [INFO] [1795246122.636834222] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246123.337456896] [coverage_meter]: COVERAGE_REPORT coverage=0.0737 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.45 ideal_m=10.94 reachable_cells=1750 sim_t=4.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246123.437171335] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246123.463862207] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246123.532215643] [cleaning_task_manager]: NavigateToPose goal=(-1.225, 0.375) behavior_tree=<default>
+[cleaning_task_manager_node-12] [INFO] [1795246123.532745042] [cleaning_task_manager]: task=multi_room-101-1795246115 state=PAUSED completed=2 next=2/34
+[bt_navigator-18] [INFO] [1795246123.532930077] [bt_navigator]: Begin navigating from current location (-1.21, 0.67) to (-1.22, 0.38)
+[controller_server-15] [INFO] [1795246123.535448448] [controller_server]: Received a goal, begin computing control effort.
+[bt_navigator-18] [ERROR] [1795246123.564263997] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-18] [INFO] [1795246123.564471990] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-18] [INFO] [1795246123.564668525] [bt_navigator]: Goal canceled
+[cleaning_task_manager_node-12] [INFO] [1795246123.566528794] [cleaning_task_manager]: task=multi_room-101-1795246115 state=RUNNING completed=2 next=2/34
+[cleaning_task_manager_node-12] [INFO] [1795246123.632288903] [cleaning_task_manager]: NavigateToPose goal=(-1.225, 0.375) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246123.632972588] [bt_navigator]: Begin navigating from current location (-1.21, 0.67) to (-1.22, 0.38)
+[controller_server-15] [INFO] [1795246123.735948164] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246124.337060546] [coverage_meter]: COVERAGE_REPORT coverage=0.0771 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.48 ideal_m=10.94 reachable_cells=1750 sim_t=5.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246124.736150851] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246125.336306165] [coverage_meter]: COVERAGE_REPORT coverage=0.0771 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.49 ideal_m=10.94 reachable_cells=1750 sim_t=6.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246125.735764807] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246126.336771491] [coverage_meter]: COVERAGE_REPORT coverage=0.0811 efficiency=19.8893 revisit_ratio=0.0000 path_m=0.55 ideal_m=10.94 reachable_cells=1750 sim_t=7.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246126.735820413] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246127.337325438] [coverage_meter]: COVERAGE_REPORT coverage=0.0846 efficiency=16.2481 revisit_ratio=0.0000 path_m=0.67 ideal_m=10.94 reachable_cells=1750 sim_t=8.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246127.537095502] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246127.563482472] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246127.632151034] [cleaning_task_manager]: NavigateToPose goal=(-1.125, -0.025) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246127.632808136] [bt_navigator]: Begin navigating from current location (-1.25, 0.46) to (-1.12, -0.02)
+[controller_server-15] [INFO] [1795246127.634871565] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246128.337223447] [coverage_meter]: COVERAGE_REPORT coverage=0.0869 efficiency=13.3533 revisit_ratio=0.3077 path_m=0.82 ideal_m=10.94 reachable_cells=1750 sim_t=9.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246128.835036309] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246129.337437735] [coverage_meter]: COVERAGE_REPORT coverage=0.0949 efficiency=10.7438 revisit_ratio=0.2475 path_m=1.02 ideal_m=10.94 reachable_cells=1750 sim_t=10.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246129.835261492] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246129.836071547] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246129.873190069] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246129.932419125] [cleaning_task_manager]: NavigateToPose goal=(-1.075, -0.425) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246129.933296179] [bt_navigator]: Begin navigating from current location (-1.16, 0.05) to (-1.07, -0.42)
+[controller_server-15] [INFO] [1795246129.935094284] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246130.337163914] [coverage_meter]: COVERAGE_REPORT coverage=0.1091 efficiency=9.2626 revisit_ratio=0.2134 path_m=1.18 ideal_m=10.94 reachable_cells=1750 sim_t=11.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246131.135397969] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246131.337222579] [coverage_meter]: COVERAGE_REPORT coverage=0.1303 efficiency=7.9267 revisit_ratio=0.1826 path_m=1.38 ideal_m=10.94 reachable_cells=1750 sim_t=12.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246132.135415626] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246132.135533956] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246132.173736570] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246132.232190410] [cleaning_task_manager]: NavigateToPose goal=(-1.125, -0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246132.233152002] [bt_navigator]: Begin navigating from current location (-1.08, -0.36) to (-1.12, -0.72)
+[controller_server-15] [INFO] [1795246132.245164759] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246132.336950254] [coverage_meter]: COVERAGE_REPORT coverage=0.1451 efficiency=7.1133 revisit_ratio=0.1639 path_m=1.54 ideal_m=10.94 reachable_cells=1750 sim_t=13.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246133.336568139] [coverage_meter]: COVERAGE_REPORT coverage=0.1691 efficiency=6.3666 revisit_ratio=0.1467 path_m=1.72 ideal_m=10.94 reachable_cells=1750 sim_t=14.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246133.445399516] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246133.845362685] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246133.873563849] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246133.931992901] [cleaning_task_manager]: NavigateToPose goal=(-0.525, -0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246133.932424261] [bt_navigator]: Begin navigating from current location (-1.09, -0.63) to (-0.52, -0.72)
+[controller_server-15] [INFO] [1795246133.934733266] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246134.338106082] [coverage_meter]: COVERAGE_REPORT coverage=0.1771 efficiency=5.9671 revisit_ratio=0.1375 path_m=1.83 ideal_m=10.94 reachable_cells=1750 sim_t=15.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246135.134813400] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246135.336426757] [coverage_meter]: COVERAGE_REPORT coverage=0.1771 efficiency=5.9536 revisit_ratio=0.1372 path_m=1.84 ideal_m=10.94 reachable_cells=1750 sim_t=16.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246136.134992377] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246136.337146891] [coverage_meter]: COVERAGE_REPORT coverage=0.1891 efficiency=5.5947 revisit_ratio=0.1289 path_m=1.95 ideal_m=10.94 reachable_cells=1750 sim_t=17.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246137.135122770] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246137.336162246] [coverage_meter]: COVERAGE_REPORT coverage=0.2074 efficiency=5.0808 revisit_ratio=0.1171 path_m=2.15 ideal_m=10.94 reachable_cells=1750 sim_t=18.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246138.135091791] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246138.336852459] [coverage_meter]: COVERAGE_REPORT coverage=0.2229 efficiency=4.7451 revisit_ratio=0.1093 path_m=2.31 ideal_m=10.94 reachable_cells=1750 sim_t=19.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246138.735055850] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246138.763246062] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246138.832248059] [cleaning_task_manager]: NavigateToPose goal=(-0.625, -0.425) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246138.832706627] [bt_navigator]: Begin navigating from current location (-0.59, -0.69) to (-0.62, -0.42)
+[controller_server-15] [INFO] [1795246138.835202501] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246139.336491456] [coverage_meter]: COVERAGE_REPORT coverage=0.2303 efficiency=4.6265 revisit_ratio=0.1066 path_m=2.36 ideal_m=10.94 reachable_cells=1750 sim_t=20.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246140.035364986] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246140.337253078] [coverage_meter]: COVERAGE_REPORT coverage=0.2303 efficiency=4.6187 revisit_ratio=0.1064 path_m=2.37 ideal_m=10.94 reachable_cells=1750 sim_t=21.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246141.035423743] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246141.337260474] [coverage_meter]: COVERAGE_REPORT coverage=0.2366 efficiency=4.4162 revisit_ratio=0.1018 path_m=2.48 ideal_m=10.94 reachable_cells=1750 sim_t=22.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246142.035568370] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246142.336887130] [coverage_meter]: COVERAGE_REPORT coverage=0.2451 efficiency=4.2317 revisit_ratio=0.0975 path_m=2.58 ideal_m=10.94 reachable_cells=1750 sim_t=23.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246142.435485057] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246142.462989005] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246142.532144674] [cleaning_task_manager]: NavigateToPose goal=(-0.675, -0.025) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246142.532957021] [bt_navigator]: Begin navigating from current location (-0.58, -0.50) to (-0.67, -0.02)
+[controller_server-15] [INFO] [1795246142.535241194] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246143.337085014] [coverage_meter]: COVERAGE_REPORT coverage=0.2600 efficiency=4.0004 revisit_ratio=0.0922 path_m=2.73 ideal_m=10.94 reachable_cells=1750 sim_t=24.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246143.736902554] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246144.336233347] [coverage_meter]: COVERAGE_REPORT coverage=0.2806 efficiency=3.7281 revisit_ratio=0.0859 path_m=2.93 ideal_m=10.94 reachable_cells=1750 sim_t=25.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246144.736177940] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246145.336236441] [coverage_meter]: COVERAGE_REPORT coverage=0.2920 efficiency=3.6084 revisit_ratio=0.0831 path_m=3.03 ideal_m=10.94 reachable_cells=1750 sim_t=26.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246145.536236056] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246145.563391519] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246145.632302746] [cleaning_task_manager]: NavigateToPose goal=(-0.775, 0.375) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246145.633062971] [bt_navigator]: Begin navigating from current location (-0.60, -0.10) to (-0.77, 0.38)
+[controller_server-15] [INFO] [1795246145.646045160] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246146.338236339] [coverage_meter]: COVERAGE_REPORT coverage=0.3046 efficiency=3.5036 revisit_ratio=0.0807 path_m=3.12 ideal_m=10.94 reachable_cells=1750 sim_t=27.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246146.846351917] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246147.337004468] [coverage_meter]: COVERAGE_REPORT coverage=0.3229 efficiency=3.3006 revisit_ratio=0.0760 path_m=3.31 ideal_m=10.94 reachable_cells=1750 sim_t=28.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246147.846359858] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246148.336980762] [coverage_meter]: COVERAGE_REPORT coverage=0.3320 efficiency=3.1681 revisit_ratio=0.0730 path_m=3.45 ideal_m=10.94 reachable_cells=1750 sim_t=29.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246148.446377809] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246148.473454361] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246148.532230143] [cleaning_task_manager]: NavigateToPose goal=(-0.825, 0.775) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246148.532873830] [bt_navigator]: Begin navigating from current location (-0.70, 0.30) to (-0.82, 0.78)
+[controller_server-15] [INFO] [1795246148.545304289] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246149.337007926] [coverage_meter]: COVERAGE_REPORT coverage=0.3400 efficiency=3.0795 revisit_ratio=0.0710 path_m=3.55 ideal_m=10.94 reachable_cells=1750 sim_t=30.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246149.745902005] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246150.336994297] [coverage_meter]: COVERAGE_REPORT coverage=0.3566 efficiency=2.9216 revisit_ratio=0.0673 path_m=3.74 ideal_m=10.94 reachable_cells=1750 sim_t=31.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246150.746118967] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246151.146181279] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246151.173400829] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246151.232110454] [cleaning_task_manager]: Adjusted sweep waypoint 11 around live obstacle
+[cleaning_task_manager_node-12] [INFO] [1795246151.232245825] [cleaning_task_manager]: NavigateToPose goal=(-0.825, 0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246151.233091588] [bt_navigator]: Begin navigating from current location (-0.77, 0.66) to (-0.82, 0.73)
+[controller_server-15] [INFO] [1795246151.235790956] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-15] [INFO] [1795246151.235904619] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246151.253848771] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246151.332032371] [cleaning_task_manager]: NavigateToPose goal=(-0.375, 0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246151.332545062] [bt_navigator]: Begin navigating from current location (-0.77, 0.66) to (-0.37, 0.73)
+[coverage_meter-14] [INFO] [1795246151.338188874] [coverage_meter]: COVERAGE_REPORT coverage=0.3646 efficiency=2.8566 revisit_ratio=0.0658 path_m=3.83 ideal_m=10.94 reachable_cells=1750 sim_t=32.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246151.346342227] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246152.336508918] [coverage_meter]: COVERAGE_REPORT coverage=0.3646 efficiency=2.8555 revisit_ratio=0.0658 path_m=3.83 ideal_m=10.94 reachable_cells=1750 sim_t=33.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246152.546905658] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246153.336336826] [coverage_meter]: COVERAGE_REPORT coverage=0.3646 efficiency=2.8512 revisit_ratio=0.0657 path_m=3.84 ideal_m=10.94 reachable_cells=1750 sim_t=34.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246153.546773197] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246154.337390689] [coverage_meter]: COVERAGE_REPORT coverage=0.3657 efficiency=2.7949 revisit_ratio=0.0644 path_m=3.91 ideal_m=10.94 reachable_cells=1750 sim_t=35.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246154.546768062] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246155.336746272] [coverage_meter]: COVERAGE_REPORT coverage=0.3766 efficiency=2.7063 revisit_ratio=0.0624 path_m=4.04 ideal_m=10.94 reachable_cells=1750 sim_t=36.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246155.546826380] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246156.336230889] [coverage_meter]: COVERAGE_REPORT coverage=0.3886 efficiency=2.6432 revisit_ratio=0.0609 path_m=4.14 ideal_m=10.94 reachable_cells=1750 sim_t=37.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246156.546794488] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246156.947045421] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246156.973168680] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246157.032301345] [cleaning_task_manager]: NavigateToPose goal=(-0.325, 0.575) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246157.032970239] [bt_navigator]: Begin navigating from current location (-0.45, 0.68) to (-0.32, 0.58)
+[controller_server-15] [INFO] [1795246157.035765522] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246157.336989626] [coverage_meter]: COVERAGE_REPORT coverage=0.3920 efficiency=2.6012 revisit_ratio=0.0599 path_m=4.20 ideal_m=10.94 reachable_cells=1750 sim_t=38.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246158.236753577] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246158.336357156] [coverage_meter]: COVERAGE_REPORT coverage=0.3920 efficiency=2.5847 revisit_ratio=0.0596 path_m=4.23 ideal_m=10.94 reachable_cells=1750 sim_t=39.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246159.235995144] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246159.236153264] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246159.273310786] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246159.332308003] [cleaning_task_manager]: NavigateToPose goal=(-0.275, 0.175) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246159.333154683] [bt_navigator]: Begin navigating from current location (-0.38, 0.66) to (-0.27, 0.18)
+[coverage_meter-14] [INFO] [1795246159.336757689] [coverage_meter]: COVERAGE_REPORT coverage=0.3960 efficiency=2.5706 revisit_ratio=0.0592 path_m=4.25 ideal_m=10.94 reachable_cells=1750 sim_t=40.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246159.345248283] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246160.338007857] [coverage_meter]: COVERAGE_REPORT coverage=0.3983 efficiency=2.5471 revisit_ratio=0.0587 path_m=4.29 ideal_m=10.94 reachable_cells=1750 sim_t=41.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246160.545519922] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246161.336728188] [coverage_meter]: COVERAGE_REPORT coverage=0.4074 efficiency=2.4399 revisit_ratio=0.0562 path_m=4.48 ideal_m=10.94 reachable_cells=1750 sim_t=42.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246161.545427888] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246162.336291153] [coverage_meter]: COVERAGE_REPORT coverage=0.4120 efficiency=2.3678 revisit_ratio=0.0546 path_m=4.62 ideal_m=10.94 reachable_cells=1750 sim_t=43.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246162.545436430] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246163.336073816] [coverage_meter]: COVERAGE_REPORT coverage=0.4171 efficiency=2.3299 revisit_ratio=0.0537 path_m=4.69 ideal_m=10.94 reachable_cells=1750 sim_t=44.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246163.545533882] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246163.945431891] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246163.973627422] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246164.032257619] [cleaning_task_manager]: NavigateToPose goal=(-0.225, -0.225) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246164.032950429] [bt_navigator]: Begin navigating from current location (-0.34, 0.20) to (-0.22, -0.22)
+[controller_server-15] [INFO] [1795246164.036408982] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246164.336284377] [coverage_meter]: COVERAGE_REPORT coverage=0.4303 efficiency=2.2813 revisit_ratio=0.0526 path_m=4.79 ideal_m=10.94 reachable_cells=1750 sim_t=45.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246165.236748999] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246165.336573556] [coverage_meter]: COVERAGE_REPORT coverage=0.4337 efficiency=2.2381 revisit_ratio=0.0516 path_m=4.89 ideal_m=10.94 reachable_cells=1750 sim_t=46.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246166.236542728] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246166.352226851] [coverage_meter]: COVERAGE_REPORT coverage=0.4497 efficiency=2.1504 revisit_ratio=0.0495 path_m=5.09 ideal_m=10.94 reachable_cells=1750 sim_t=47.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246166.636738814] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246166.661398005] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246166.732385552] [cleaning_task_manager]: Adjusted sweep waypoint 16 around live obstacle
+[cleaning_task_manager_node-12] [INFO] [1795246166.732514340] [cleaning_task_manager]: NavigateToPose goal=(0.275, 0.175) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246166.733188526] [bt_navigator]: Begin navigating from current location (-0.24, -0.14) to (0.28, 0.18)
+[controller_server-15] [INFO] [1795246166.744968348] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246167.416298267] [coverage_meter]: COVERAGE_REPORT coverage=0.4531 efficiency=2.1256 revisit_ratio=0.0490 path_m=5.15 ideal_m=10.94 reachable_cells=1750 sim_t=48.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246167.945116112] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246168.415928582] [coverage_meter]: COVERAGE_REPORT coverage=0.4566 efficiency=2.1232 revisit_ratio=0.0489 path_m=5.15 ideal_m=10.94 reachable_cells=1750 sim_t=49.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246168.945229431] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246169.415373649] [coverage_meter]: COVERAGE_REPORT coverage=0.4606 efficiency=2.0792 revisit_ratio=0.0479 path_m=5.26 ideal_m=10.94 reachable_cells=1750 sim_t=50.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246169.945145836] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246170.415800762] [coverage_meter]: COVERAGE_REPORT coverage=0.4766 efficiency=2.0086 revisit_ratio=0.0463 path_m=5.45 ideal_m=10.94 reachable_cells=1750 sim_t=51.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246170.945228521] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246171.416404240] [coverage_meter]: COVERAGE_REPORT coverage=0.4926 efficiency=1.9379 revisit_ratio=0.0447 path_m=5.64 ideal_m=10.94 reachable_cells=1750 sim_t=52.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246171.545183666] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246171.574260759] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246171.632215995] [cleaning_task_manager]: NavigateToPose goal=(0.175, 0.125) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246171.633092633] [bt_navigator]: Begin navigating from current location (0.22, 0.11) to (0.18, 0.13)
+[controller_server-15] [INFO] [1795246171.636938132] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-15] [INFO] [1795246171.637014130] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246171.653462302] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246171.732315564] [cleaning_task_manager]: NavigateToPose goal=(0.275, -0.275) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246171.733068748] [bt_navigator]: Begin navigating from current location (0.22, 0.11) to (0.28, -0.27)
+[controller_server-15] [INFO] [1795246171.745852623] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246172.416071576] [coverage_meter]: COVERAGE_REPORT coverage=0.5006 efficiency=1.9259 revisit_ratio=0.0444 path_m=5.68 ideal_m=10.94 reachable_cells=1750 sim_t=53.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246172.946091189] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246173.415161469] [coverage_meter]: COVERAGE_REPORT coverage=0.5006 efficiency=1.9248 revisit_ratio=0.0443 path_m=5.68 ideal_m=10.94 reachable_cells=1750 sim_t=54.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246173.946196360] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246174.415258865] [coverage_meter]: COVERAGE_REPORT coverage=0.5069 efficiency=1.8987 revisit_ratio=0.0437 path_m=5.76 ideal_m=10.94 reachable_cells=1750 sim_t=55.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246174.946083991] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246175.416293601] [coverage_meter]: COVERAGE_REPORT coverage=0.5183 efficiency=1.8392 revisit_ratio=0.0424 path_m=5.95 ideal_m=10.94 reachable_cells=1750 sim_t=56.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246175.546245216] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246175.573866695] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246175.633007400] [cleaning_task_manager]: NavigateToPose goal=(0.275, -0.475) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246175.634546309] [bt_navigator]: Begin navigating from current location (0.27, -0.19) to (0.28, -0.47)
+[controller_server-15] [INFO] [1795246175.645987229] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246176.417472202] [coverage_meter]: COVERAGE_REPORT coverage=0.5337 efficiency=1.7903 revisit_ratio=0.0413 path_m=6.11 ideal_m=10.94 reachable_cells=1750 sim_t=57.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246176.846199510] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246177.246185467] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246177.275541308] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246177.332131559] [cleaning_task_manager]: NavigateToPose goal=(0.375, -0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246177.332932491] [bt_navigator]: Begin navigating from current location (0.28, -0.40) to (0.38, -0.72)
+[controller_server-15] [INFO] [1795246177.354882364] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246177.415528316] [coverage_meter]: COVERAGE_REPORT coverage=0.5423 efficiency=1.7632 revisit_ratio=0.0406 path_m=6.20 ideal_m=10.94 reachable_cells=1750 sim_t=58.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246178.416319712] [coverage_meter]: COVERAGE_REPORT coverage=0.5543 efficiency=1.7314 revisit_ratio=0.0399 path_m=6.32 ideal_m=10.94 reachable_cells=1750 sim_t=59.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246178.555013642] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246179.416339043] [coverage_meter]: COVERAGE_REPORT coverage=0.5651 efficiency=1.6945 revisit_ratio=0.0390 path_m=6.45 ideal_m=10.94 reachable_cells=1750 sim_t=60.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246179.555151016] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246179.555296761] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246179.595062101] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246179.632416686] [cleaning_task_manager]: NavigateToPose goal=(0.775, -0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246179.633159662] [bt_navigator]: Begin navigating from current location (0.34, -0.66) to (0.78, -0.72)
+[controller_server-15] [INFO] [1795246179.636411015] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246180.416436158] [coverage_meter]: COVERAGE_REPORT coverage=0.5697 efficiency=1.6864 revisit_ratio=0.0389 path_m=6.49 ideal_m=10.94 reachable_cells=1750 sim_t=61.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246180.836571848] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246181.416295401] [coverage_meter]: COVERAGE_REPORT coverage=0.5766 efficiency=1.6611 revisit_ratio=0.0383 path_m=6.58 ideal_m=10.94 reachable_cells=1750 sim_t=62.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246181.836619891] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246182.415465077] [coverage_meter]: COVERAGE_REPORT coverage=0.5966 efficiency=1.6138 revisit_ratio=0.0372 path_m=6.78 ideal_m=10.94 reachable_cells=1750 sim_t=63.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246182.636866780] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246182.663463632] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246182.732201710] [cleaning_task_manager]: NavigateToPose goal=(0.725, -0.475) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246182.732974601] [bt_navigator]: Begin navigating from current location (0.68, -0.70) to (0.73, -0.47)
+[controller_server-15] [INFO] [1795246182.744524521] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246183.416112533] [coverage_meter]: COVERAGE_REPORT coverage=0.6017 efficiency=1.6019 revisit_ratio=0.0369 path_m=6.83 ideal_m=10.94 reachable_cells=1750 sim_t=64.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246183.944869732] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246184.416104712] [coverage_meter]: COVERAGE_REPORT coverage=0.6040 efficiency=1.5928 revisit_ratio=0.0367 path_m=6.87 ideal_m=10.94 reachable_cells=1750 sim_t=65.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246184.944994926] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246185.344761343] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246185.373386549] [bt_navigator]: Goal succeeded
+[coverage_meter-14] [INFO] [1795246185.415475365] [coverage_meter]: COVERAGE_REPORT coverage=0.6189 efficiency=1.5559 revisit_ratio=0.0359 path_m=7.03 ideal_m=10.94 reachable_cells=1750 sim_t=66.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[cleaning_task_manager_node-12] [INFO] [1795246185.432510610] [cleaning_task_manager]: NavigateToPose goal=(0.675, -0.075) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246185.433857066] [bt_navigator]: Begin navigating from current location (0.74, -0.58) to (0.68, -0.07)
+[controller_server-15] [INFO] [1795246185.444999542] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246186.486336303] [coverage_meter]: COVERAGE_REPORT coverage=0.6337 efficiency=1.5194 revisit_ratio=0.0350 path_m=7.20 ideal_m=10.94 reachable_cells=1750 sim_t=67.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246186.645287873] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246187.485965187] [coverage_meter]: COVERAGE_REPORT coverage=0.6543 efficiency=1.4816 revisit_ratio=0.0341 path_m=7.38 ideal_m=10.94 reachable_cells=1750 sim_t=68.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246187.645251003] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246188.245178924] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246188.267171262] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246188.332029187] [cleaning_task_manager]: NavigateToPose goal=(0.625, 0.325) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246188.332348385] [bt_navigator]: Begin navigating from current location (0.72, -0.15) to (0.63, 0.33)
+[controller_server-15] [INFO] [1795246188.343760395] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246188.486281294] [coverage_meter]: COVERAGE_REPORT coverage=0.6646 efficiency=1.4622 revisit_ratio=0.0337 path_m=7.48 ideal_m=10.94 reachable_cells=1750 sim_t=69.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246189.484504420] [coverage_meter]: COVERAGE_REPORT coverage=0.6857 efficiency=1.4266 revisit_ratio=0.0329 path_m=7.67 ideal_m=10.94 reachable_cells=1750 sim_t=70.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246189.544175264] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246190.485431454] [coverage_meter]: COVERAGE_REPORT coverage=0.7011 efficiency=1.3976 revisit_ratio=0.0322 path_m=7.83 ideal_m=10.94 reachable_cells=1750 sim_t=71.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246190.544052166] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246190.744045908] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246190.763202838] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246190.832211760] [cleaning_task_manager]: NavigateToPose goal=(0.525, 0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246190.833004902] [bt_navigator]: Begin navigating from current location (0.67, 0.25) to (0.53, 0.73)
+[controller_server-15] [INFO] [1795246190.845124057] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246191.486160321] [coverage_meter]: COVERAGE_REPORT coverage=0.7120 efficiency=1.3729 revisit_ratio=0.0316 path_m=7.97 ideal_m=10.94 reachable_cells=1750 sim_t=72.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246192.045364452] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246192.486136748] [coverage_meter]: COVERAGE_REPORT coverage=0.7331 efficiency=1.3393 revisit_ratio=0.0309 path_m=8.17 ideal_m=10.94 reachable_cells=1750 sim_t=73.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246193.045325191] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246193.445367173] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246193.474121758] [bt_navigator]: Goal succeeded
+[coverage_meter-14] [INFO] [1795246193.486020921] [coverage_meter]: COVERAGE_REPORT coverage=0.7491 efficiency=1.3209 revisit_ratio=0.0304 path_m=8.28 ideal_m=10.94 reachable_cells=1750 sim_t=74.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[cleaning_task_manager_node-12] [INFO] [1795246193.532159453] [cleaning_task_manager]: NavigateToPose goal=(0.725, 0.725) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246193.532673687] [bt_navigator]: Begin navigating from current location (0.60, 0.66) to (0.73, 0.73)
+[controller_server-15] [INFO] [1795246193.535351519] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246194.485459311] [coverage_meter]: COVERAGE_REPORT coverage=0.7491 efficiency=1.3205 revisit_ratio=0.0304 path_m=8.28 ideal_m=10.94 reachable_cells=1750 sim_t=75.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246194.735505615] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246195.486262900] [coverage_meter]: COVERAGE_REPORT coverage=0.7509 efficiency=1.3139 revisit_ratio=0.0303 path_m=8.32 ideal_m=10.94 reachable_cells=1750 sim_t=76.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246195.735720565] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246195.935707009] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246195.963076640] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246196.032056119] [cleaning_task_manager]: Adjusted sweep waypoint 27 around live obstacle
+[cleaning_task_manager_node-12] [INFO] [1795246196.032207364] [cleaning_task_manager]: NavigateToPose goal=(0.725, 0.475) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246196.032575644] [bt_navigator]: Begin navigating from current location (0.63, 0.72) to (0.73, 0.48)
+[controller_server-15] [INFO] [1795246196.045148579] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246196.485384287] [coverage_meter]: COVERAGE_REPORT coverage=0.7509 efficiency=1.3093 revisit_ratio=0.0302 path_m=8.35 ideal_m=10.94 reachable_cells=1750 sim_t=77.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246197.245489278] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246197.486039868] [coverage_meter]: COVERAGE_REPORT coverage=0.7531 efficiency=1.3045 revisit_ratio=0.0301 path_m=8.38 ideal_m=10.94 reachable_cells=1750 sim_t=78.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246198.245288622] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246198.487035141] [coverage_meter]: COVERAGE_REPORT coverage=0.7566 efficiency=1.2898 revisit_ratio=0.0297 path_m=8.48 ideal_m=10.94 reachable_cells=1750 sim_t=79.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246199.245390241] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246199.245556652] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246199.283582825] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246199.332192539] [cleaning_task_manager]: Adjusted sweep waypoint 31 around live obstacle
+[cleaning_task_manager_node-12] [INFO] [1795246199.332255246] [cleaning_task_manager]: Deferred 3 sweep waypoints blocked by live costmap
+[cleaning_task_manager_node-12] [INFO] [1795246199.332815978] [cleaning_task_manager]: NavigateToPose goal=(0.975, -0.075) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246199.333371627] [bt_navigator]: Begin navigating from current location (0.73, 0.58) to (0.98, -0.07)
+[controller_server-15] [INFO] [1795246199.337573453] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246199.485152455] [coverage_meter]: COVERAGE_REPORT coverage=0.7589 efficiency=1.2792 revisit_ratio=0.0295 path_m=8.55 ideal_m=10.94 reachable_cells=1750 sim_t=80.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246200.486132923] [coverage_meter]: COVERAGE_REPORT coverage=0.7594 efficiency=1.2682 revisit_ratio=0.0292 path_m=8.62 ideal_m=10.94 reachable_cells=1750 sim_t=81.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246200.538187030] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246201.485352606] [coverage_meter]: COVERAGE_REPORT coverage=0.7606 efficiency=1.2465 revisit_ratio=0.0287 path_m=8.77 ideal_m=10.94 reachable_cells=1750 sim_t=82.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246201.538061736] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246202.484845565] [coverage_meter]: COVERAGE_REPORT coverage=0.7617 efficiency=1.2270 revisit_ratio=0.0566 path_m=8.91 ideal_m=10.94 reachable_cells=1750 sim_t=83.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246202.538022682] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246203.487530334] [coverage_meter]: COVERAGE_REPORT coverage=0.7680 efficiency=1.2035 revisit_ratio=0.0833 path_m=9.09 ideal_m=10.94 reachable_cells=1750 sim_t=84.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246203.538203489] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246204.137976166] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246204.164844029] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246204.232224995] [cleaning_task_manager]: NavigateToPose goal=(1.175, -0.475) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246204.233009220] [bt_navigator]: Begin navigating from current location (0.94, 0.00) to (1.18, -0.47)
+[controller_server-15] [INFO] [1795246204.236413905] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246204.485831108] [coverage_meter]: COVERAGE_REPORT coverage=0.7754 efficiency=1.1821 revisit_ratio=0.0818 path_m=9.25 ideal_m=10.94 reachable_cells=1750 sim_t=85.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246205.437086685] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246205.486562632] [coverage_meter]: COVERAGE_REPORT coverage=0.7880 efficiency=1.1572 revisit_ratio=0.0801 path_m=9.45 ideal_m=10.94 reachable_cells=1750 sim_t=86.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246206.436854773] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246206.486757874] [coverage_meter]: COVERAGE_REPORT coverage=0.8063 efficiency=1.1333 revisit_ratio=0.0784 path_m=9.65 ideal_m=10.94 reachable_cells=1750 sim_t=87.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246206.636836751] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246206.663512540] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246206.732198053] [cleaning_task_manager]: Adjusted sweep waypoint 33 around live obstacle
+[cleaning_task_manager_node-12] [INFO] [1795246206.732322257] [cleaning_task_manager]: NavigateToPose goal=(1.275, -0.775) behavior_tree=<default>
+[bt_navigator-18] [INFO] [1795246206.733053484] [bt_navigator]: Begin navigating from current location (1.14, -0.42) to (1.28, -0.77)
+[controller_server-15] [INFO] [1795246206.735838938] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246207.485528154] [coverage_meter]: COVERAGE_REPORT coverage=0.8166 efficiency=1.1211 revisit_ratio=0.0776 path_m=9.76 ideal_m=10.94 reachable_cells=1750 sim_t=88.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246207.936079749] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246208.486018289] [coverage_meter]: COVERAGE_REPORT coverage=0.8309 efficiency=1.1005 revisit_ratio=0.0762 path_m=9.94 ideal_m=10.94 reachable_cells=1750 sim_t=89.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246208.936065874] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246209.136171075] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246209.164827054] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246209.232333028] [cleaning_task_manager]: task=multi_room-101-1795246115 state=PLANNING completed=31 next=34/34
+[cleaning_task_manager_node-12] [INFO] [1795246209.232447816] [cleaning_task_manager]: Remaining gap distance budget 3.74 m
+[coverage_planner_node-11] [INFO] [1795246209.233536824] [coverage_planner]: Planning with 181 additional live obstacle cells
+[coverage_planner_node-11] [INFO] [1795246209.233962852] [coverage_planner]: Gap search blocked 20 centers from the local costmap
+[coverage_planner_node-11] [INFO] [1795246209.385203583] [coverage_planner]: algorithm=optimized gap_fill=1 waypoints=4 planned_m=2.23: Selected connectors by swept uncovered area and travel cost
+[cleaning_task_manager_node-12] [INFO] [1795246209.386530500] [cleaning_task_manager]: task=multi_room-101-1795246115 state=RUNNING completed=31 next=0/4
+[cleaning_task_manager_node-12] [INFO] [1795246209.432566561] [cleaning_task_manager]: NavigateToPose goal=(1.225, 0.275) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[coverage_meter-14] [INFO] [1795246209.486125720] [coverage_meter]: COVERAGE_REPORT coverage=0.8377 efficiency=1.0885 revisit_ratio=0.0753 path_m=10.05 ideal_m=10.94 reachable_cells=1750 sim_t=90.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[bt_navigator-18] [INFO] [1795246209.584899050] [bt_navigator]: Begin navigating from current location (1.26, -0.72) to (1.23, 0.28)
+[controller_server-15] [INFO] [1795246209.596920424] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246210.485370254] [coverage_meter]: COVERAGE_REPORT coverage=0.8377 efficiency=1.0884 revisit_ratio=0.0753 path_m=10.05 ideal_m=10.94 reachable_cells=1750 sim_t=91.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246210.797178769] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246211.485789494] [coverage_meter]: COVERAGE_REPORT coverage=0.8377 efficiency=1.0878 revisit_ratio=0.0753 path_m=10.05 ideal_m=10.94 reachable_cells=1750 sim_t=92.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246211.797304071] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246212.485842821] [coverage_meter]: COVERAGE_REPORT coverage=0.8377 efficiency=1.0839 revisit_ratio=0.0750 path_m=10.09 ideal_m=10.94 reachable_cells=1750 sim_t=93.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246212.797080292] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246213.484983503] [coverage_meter]: COVERAGE_REPORT coverage=0.8400 efficiency=1.0747 revisit_ratio=0.0744 path_m=10.18 ideal_m=10.94 reachable_cells=1750 sim_t=94.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246213.797125164] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246214.486274609] [coverage_meter]: COVERAGE_REPORT coverage=0.8406 efficiency=1.0627 revisit_ratio=0.0735 path_m=10.29 ideal_m=10.94 reachable_cells=1750 sim_t=95.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246214.797103239] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246215.487187845] [coverage_meter]: COVERAGE_REPORT coverage=0.8406 efficiency=1.0436 revisit_ratio=0.0963 path_m=10.48 ideal_m=10.94 reachable_cells=1750 sim_t=96.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246215.797086097] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246216.485402115] [coverage_meter]: COVERAGE_REPORT coverage=0.8451 efficiency=1.0241 revisit_ratio=0.1183 path_m=10.68 ideal_m=10.94 reachable_cells=1750 sim_t=97.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246216.797045198] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246217.485771393] [coverage_meter]: COVERAGE_REPORT coverage=0.8531 efficiency=1.0065 revisit_ratio=0.1163 path_m=10.87 ideal_m=10.94 reachable_cells=1750 sim_t=98.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246217.797046124] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246218.485493475] [coverage_meter]: COVERAGE_REPORT coverage=0.8697 efficiency=0.9884 revisit_ratio=0.1142 path_m=11.07 ideal_m=10.94 reachable_cells=1750 sim_t=99.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246218.797300366] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246218.997080058] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246219.025457014] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246219.032090851] [cleaning_task_manager]: Adjusted gap waypoint 1 around live obstacle
+[cleaning_task_manager_node-12] [INFO] [1795246219.032207847] [cleaning_task_manager]: NavigateToPose goal=(1.075, 0.225) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[bt_navigator-18] [INFO] [1795246219.032855952] [bt_navigator]: Begin navigating from current location (1.19, 0.22) to (1.08, 0.23)
+[controller_server-15] [INFO] [1795246219.034843890] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246219.486107439] [coverage_meter]: COVERAGE_REPORT coverage=0.8789 efficiency=0.9803 revisit_ratio=0.1133 path_m=11.16 ideal_m=10.94 reachable_cells=1750 sim_t=100.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246220.234989752] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246220.486463693] [coverage_meter]: COVERAGE_REPORT coverage=0.8789 efficiency=0.9800 revisit_ratio=0.1132 path_m=11.16 ideal_m=10.94 reachable_cells=1750 sim_t=101.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246221.235073748] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246221.435279697] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246221.463345331] [bt_navigator]: Goal succeeded
+[coverage_meter-14] [INFO] [1795246221.485892177] [coverage_meter]: COVERAGE_REPORT coverage=0.8800 efficiency=0.9753 revisit_ratio=0.1127 path_m=11.22 ideal_m=10.94 reachable_cells=1750 sim_t=102.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[cleaning_task_manager_node-12] [INFO] [1795246221.532145000] [cleaning_task_manager]: Deferred 2 gap waypoints blocked by live costmap
+[cleaning_task_manager_node-12] [INFO] [1795246221.532953642] [cleaning_task_manager]: task=multi_room-101-1795246115 state=PLANNING completed=33 next=4/4
+[cleaning_task_manager_node-12] [INFO] [1795246221.533044014] [cleaning_task_manager]: Remaining gap distance budget 2.61 m
+[coverage_planner_node-11] [INFO] [1795246221.533927070] [coverage_planner]: Planning with 167 additional live obstacle cells
+[coverage_planner_node-11] [INFO] [1795246221.534401347] [coverage_planner]: Gap search blocked 44 centers from the local costmap
+[coverage_planner_node-11] [INFO] [1795246221.663016588] [coverage_planner]: algorithm=optimized gap_fill=1 waypoints=4 planned_m=2.14: Selected connectors by swept uncovered area and travel cost
+[cleaning_task_manager_node-12] [INFO] [1795246221.663915227] [cleaning_task_manager]: task=multi_room-101-1795246115 state=RUNNING completed=33 next=0/4
+[cleaning_task_manager_node-12] [INFO] [1795246221.732965180] [cleaning_task_manager]: NavigateToPose goal=(0.325, 0.475) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[bt_navigator-18] [INFO] [1795246221.733550328] [bt_navigator]: Begin navigating from current location (1.16, 0.23) to (0.33, 0.48)
+[controller_server-15] [INFO] [1795246221.736095292] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246222.485674391] [coverage_meter]: COVERAGE_REPORT coverage=0.8800 efficiency=0.9748 revisit_ratio=0.1126 path_m=11.22 ideal_m=10.94 reachable_cells=1750 sim_t=103.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246222.936690993] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246223.486748766] [coverage_meter]: COVERAGE_REPORT coverage=0.8823 efficiency=0.9620 revisit_ratio=0.1111 path_m=11.37 ideal_m=10.94 reachable_cells=1750 sim_t=104.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246223.936903159] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246224.486508256] [coverage_meter]: COVERAGE_REPORT coverage=0.8823 efficiency=0.9506 revisit_ratio=0.1098 path_m=11.51 ideal_m=10.94 reachable_cells=1750 sim_t=105.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246224.936851575] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246225.485564843] [coverage_meter]: COVERAGE_REPORT coverage=0.8823 efficiency=0.9368 revisit_ratio=0.1299 path_m=11.67 ideal_m=10.94 reachable_cells=1750 sim_t=106.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246225.936799232] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246226.485724220] [coverage_meter]: COVERAGE_REPORT coverage=0.8863 efficiency=0.9211 revisit_ratio=0.1490 path_m=11.87 ideal_m=10.94 reachable_cells=1750 sim_t=107.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246226.936999748] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246227.337073359] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246227.364220777] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246227.432379188] [cleaning_task_manager]: NavigateToPose goal=(0.325, 0.725) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[bt_navigator-18] [INFO] [1795246227.433253827] [bt_navigator]: Begin navigating from current location (0.39, 0.46) to (0.33, 0.73)
+[controller_server-15] [INFO] [1795246227.436040450] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246227.486201913] [coverage_meter]: COVERAGE_REPORT coverage=0.8966 efficiency=0.9084 revisit_ratio=0.1469 path_m=12.04 ideal_m=10.94 reachable_cells=1750 sim_t=108.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246228.487033544] [coverage_meter]: COVERAGE_REPORT coverage=0.8966 efficiency=0.9069 revisit_ratio=0.1467 path_m=12.06 ideal_m=10.94 reachable_cells=1750 sim_t=109.8 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246228.636474927] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246229.485429742] [coverage_meter]: COVERAGE_REPORT coverage=0.9074 efficiency=0.8950 revisit_ratio=0.1448 path_m=12.22 ideal_m=10.94 reachable_cells=1750 sim_t=110.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246229.636150590] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246229.636313627] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246229.675036359] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246229.732027741] [cleaning_task_manager]: NavigateToPose goal=(0.725, 0.775) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[bt_navigator-18] [INFO] [1795246229.732856716] [bt_navigator]: Begin navigating from current location (0.36, 0.64) to (0.73, 0.78)
+[controller_server-15] [INFO] [1795246229.745823444] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246230.485510837] [coverage_meter]: COVERAGE_REPORT coverage=0.9074 efficiency=0.8929 revisit_ratio=0.1444 path_m=12.25 ideal_m=10.94 reachable_cells=1750 sim_t=111.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246230.945959894] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246231.485856207] [coverage_meter]: COVERAGE_REPORT coverage=0.9074 efficiency=0.8922 revisit_ratio=0.1443 path_m=12.26 ideal_m=10.94 reachable_cells=1750 sim_t=112.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246231.946271364] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246232.485501256] [coverage_meter]: COVERAGE_REPORT coverage=0.9086 efficiency=0.8809 revisit_ratio=0.1425 path_m=12.42 ideal_m=10.94 reachable_cells=1750 sim_t=113.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246232.945988051] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246233.346053907] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246233.373843978] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246233.432203909] [cleaning_task_manager]: NavigateToPose goal=(0.475, 0.225) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[bt_navigator-18] [INFO] [1795246233.433294875] [bt_navigator]: Begin navigating from current location (0.63, 0.71) to (0.48, 0.23)
+[controller_server-15] [INFO] [1795246233.436728937] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246233.485468203] [coverage_meter]: COVERAGE_REPORT coverage=0.9086 efficiency=0.8708 revisit_ratio=0.1408 path_m=12.56 ideal_m=10.94 reachable_cells=1750 sim_t=114.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246234.486435569] [coverage_meter]: COVERAGE_REPORT coverage=0.9086 efficiency=0.8706 revisit_ratio=0.1408 path_m=12.56 ideal_m=10.94 reachable_cells=1750 sim_t=115.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246234.637309521] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246235.485528566] [coverage_meter]: COVERAGE_REPORT coverage=0.9086 efficiency=0.8703 revisit_ratio=0.1408 path_m=12.57 ideal_m=10.94 reachable_cells=1750 sim_t=116.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246235.637283288] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246236.485434155] [coverage_meter]: COVERAGE_REPORT coverage=0.9086 efficiency=0.8592 revisit_ratio=0.1587 path_m=12.73 ideal_m=10.94 reachable_cells=1750 sim_t=117.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246236.637185048] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246237.485536561] [coverage_meter]: COVERAGE_REPORT coverage=0.9086 efficiency=0.8460 revisit_ratio=0.1757 path_m=12.93 ideal_m=10.94 reachable_cells=1750 sim_t=118.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246237.637300501] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246238.037136378] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246238.063934774] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246238.132543238] [cleaning_task_manager]: task=multi_room-101-1795246115 state=PLANNING completed=37 next=4/4
+[cleaning_task_manager_node-12] [INFO] [1795246238.132807480] [cleaning_task_manager]: Remaining gap distance budget 0.77 m
+[coverage_planner_node-11] [INFO] [1795246238.133365421] [coverage_planner]: Planning with 221 additional live obstacle cells
+[coverage_planner_node-11] [INFO] [1795246238.133725243] [coverage_planner]: Gap search blocked 22 centers from the local costmap
+[coverage_planner_node-11] [INFO] [1795246238.282721105] [coverage_planner]: algorithm=optimized gap_fill=1 waypoints=3 planned_m=1.62: Selected connectors by swept uncovered area and travel cost
+[cleaning_task_manager_node-12] [INFO] [1795246238.285283319] [cleaning_task_manager]: task=multi_room-101-1795246115 state=RUNNING completed=37 next=0/3
+[cleaning_task_manager_node-12] [INFO] [1795246238.332018487] [cleaning_task_manager]: Adjusted gap waypoint 0 around live obstacle
+[cleaning_task_manager_node-12] [INFO] [1795246238.332264521] [cleaning_task_manager]: NavigateToPose goal=(-0.175, 0.075) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[bt_navigator-18] [INFO] [1795246238.332940542] [bt_navigator]: Begin navigating from current location (0.52, 0.29) to (-0.17, 0.08)
+[controller_server-15] [INFO] [1795246238.336149945] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246238.486129694] [coverage_meter]: COVERAGE_REPORT coverage=0.9091 efficiency=0.8383 revisit_ratio=0.1741 path_m=13.05 ideal_m=10.94 reachable_cells=1750 sim_t=119.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246239.485514520] [coverage_meter]: COVERAGE_REPORT coverage=0.9091 efficiency=0.8304 revisit_ratio=0.1916 path_m=13.17 ideal_m=10.94 reachable_cells=1750 sim_t=120.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246239.536413438] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246240.485683980] [coverage_meter]: COVERAGE_REPORT coverage=0.9091 efficiency=0.8182 revisit_ratio=0.2076 path_m=13.37 ideal_m=10.94 reachable_cells=1750 sim_t=121.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246240.536878682] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246241.485495566] [coverage_meter]: COVERAGE_REPORT coverage=0.9091 efficiency=0.8062 revisit_ratio=0.2045 path_m=13.57 ideal_m=10.94 reachable_cells=1750 sim_t=122.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246241.536326865] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246242.486513148] [coverage_meter]: COVERAGE_REPORT coverage=0.9103 efficiency=0.7951 revisit_ratio=0.2200 path_m=13.76 ideal_m=10.94 reachable_cells=1750 sim_t=123.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246242.536545306] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246242.736428860] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246242.764325435] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246242.832137515] [cleaning_task_manager]: NavigateToPose goal=(-0.325, -0.325) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[bt_navigator-18] [INFO] [1795246242.833217149] [bt_navigator]: Begin navigating from current location (-0.09, 0.04) to (-0.32, -0.32)
+[controller_server-15] [INFO] [1795246242.845492070] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246243.485318579] [coverage_meter]: COVERAGE_REPORT coverage=0.9103 efficiency=0.7908 revisit_ratio=0.2188 path_m=13.83 ideal_m=10.94 reachable_cells=1750 sim_t=124.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246244.045826734] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246244.485859906] [coverage_meter]: COVERAGE_REPORT coverage=0.9103 efficiency=0.7862 revisit_ratio=0.2356 path_m=13.91 ideal_m=10.94 reachable_cells=1750 sim_t=125.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246245.045812095] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246245.486162522] [coverage_meter]: COVERAGE_REPORT coverage=0.9103 efficiency=0.7789 revisit_ratio=0.2334 path_m=14.04 ideal_m=10.94 reachable_cells=1750 sim_t=126.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246246.045907902] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246246.485114253] [coverage_meter]: COVERAGE_REPORT coverage=0.9109 efficiency=0.7714 revisit_ratio=0.2488 path_m=14.18 ideal_m=10.94 reachable_cells=1750 sim_t=127.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246246.645733387] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246246.675082797] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246246.732150041] [cleaning_task_manager]: NavigateToPose goal=(-0.325, -0.675) behavior_tree=/tmp/sweeper-bt-10tijd5o/navigate_gap.xml
+[bt_navigator-18] [INFO] [1795246246.732753898] [bt_navigator]: Begin navigating from current location (-0.33, -0.26) to (-0.32, -0.67)
+[controller_server-15] [INFO] [1795246246.735941011] [controller_server]: Received a goal, begin computing control effort.
+[coverage_meter-14] [INFO] [1795246247.486398778] [coverage_meter]: COVERAGE_REPORT coverage=0.9126 efficiency=0.7678 revisit_ratio=0.2477 path_m=14.24 ideal_m=10.94 reachable_cells=1750 sim_t=128.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246247.936167826] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246248.543577452] [coverage_meter]: COVERAGE_REPORT coverage=0.9143 efficiency=0.7630 revisit_ratio=0.2461 path_m=14.34 ideal_m=10.94 reachable_cells=1750 sim_t=129.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246248.936120896] [controller_server]: Passing new path to controller.
+[coverage_meter-14] [INFO] [1795246249.543481168] [coverage_meter]: COVERAGE_REPORT coverage=0.9154 efficiency=0.7578 revisit_ratio=0.2619 path_m=14.43 ideal_m=10.94 reachable_cells=1750 sim_t=130.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[controller_server-15] [INFO] [1795246249.936382821] [controller_server]: Passing new path to controller.
+[controller_server-15] [INFO] [1795246250.336387773] [controller_server]: Reached the goal!
+[bt_navigator-18] [INFO] [1795246250.360146854] [bt_navigator]: Goal succeeded
+[cleaning_task_manager_node-12] [INFO] [1795246250.432225698] [cleaning_task_manager]: task=multi_room-101-1795246115 state=SUCCEEDED completed=40 next=3/3
+[coverage_meter-14] [INFO] [1795246250.543735863] [coverage_meter]: COVERAGE_REPORT coverage=0.9194 efficiency=0.7530 revisit_ratio=0.2602 path_m=14.53 ideal_m=10.94 reachable_cells=1750 sim_t=131.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[coverage_meter-14] [INFO] [1795246251.542943204] [coverage_meter]: COVERAGE_REPORT coverage=0.9194 efficiency=0.7530 revisit_ratio=0.2602 path_m=14.53 ideal_m=10.94 reachable_cells=1750 sim_t=132.8 target_hit=True t_target=110.83500000000001 pose_jumps=0 sim_unstable=False
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lifecycle_manager-19]: sending signal 'SIGINT' to process[lifecycle_manager-19]
+[INFO] [bt_navigator-18]: sending signal 'SIGINT' to process[bt_navigator-18]
+[INFO] [behavior_server-17]: sending signal 'SIGINT' to process[behavior_server-17]
+[INFO] [planner_server-16]: sending signal 'SIGINT' to process[planner_server-16]
+[INFO] [controller_server-15]: sending signal 'SIGINT' to process[controller_server-15]
+[INFO] [coverage_meter-14]: sending signal 'SIGINT' to process[coverage_meter-14]
+[INFO] [ground_truth-13]: sending signal 'SIGINT' to process[ground_truth-13]
+[INFO] [cleaning_task_manager_node-12]: sending signal 'SIGINT' to process[cleaning_task_manager_node-12]
+[INFO] [coverage_planner_node-11]: sending signal 'SIGINT' to process[coverage_planner_node-11]
+[INFO] [localization_health_monitor_node-10]: sending signal 'SIGINT' to process[localization_health_monitor_node-10]
+[INFO] [cmd_vel_arbiter-9]: sending signal 'SIGINT' to process[cmd_vel_arbiter-9]
+[INFO] [lifecycle_manager-7]: sending signal 'SIGINT' to process[lifecycle_manager-7]
+[INFO] [amcl-6]: sending signal 'SIGINT' to process[amcl-6]
+[INFO] [map_server-5]: sending signal 'SIGINT' to process[map_server-5]
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [robot_state_publisher-2]: sending signal 'SIGINT' to process[robot_state_publisher-2]
+[INFO] [gazebo-1]: sending signal 'SIGINT' to process[gazebo-1]
+[lifecycle_manager-19] [INFO] [1795246251.564004908] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-19] [INFO] [1795246251.564085031] [lifecycle_manager_navigation]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_navigation)
+[bt_navigator-18] [INFO] [1795246251.567052817] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[bt_navigator-18] [INFO] [1795246251.567120190] [bt_navigator]: Running Nav2 LifecycleNode rcl preshutdown (bt_navigator)
+[bt_navigator-18] [INFO] [1795246251.567203730] [bt_navigator]: Deactivating
+[bt_navigator-18] [INFO] [1795246251.567253520] [bt_navigator]: Destroying bond (bt_navigator) to lifecycle manager.
+[behavior_server-17] [INFO] [1795246251.569157546] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[behavior_server-17] [INFO] [1795246251.569237252] [behavior_server]: Running Nav2 LifecycleNode rcl preshutdown (behavior_server)
+[behavior_server-17] [INFO] [1795246251.569277626] [behavior_server]: Deactivating
+[behavior_server-17] [INFO] [1795246251.569372623] [behavior_server]: Destroying bond (behavior_server) to lifecycle manager.
+[planner_server-16] [INFO] [1795246251.570444091] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner_server-16] [INFO] [1795246251.570477507] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[planner_server-16] [INFO] [1795246251.570523755] [planner_server]: Deactivating
+[planner_server-16] [INFO] [1795246251.570541213] [global_costmap.global_costmap]: Deactivating
+[controller_server-15] [INFO] [1795246251.572407074] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[controller_server-15] [INFO] [1795246251.572440781] [controller_server]: Running Nav2 LifecycleNode rcl preshutdown (controller_server)
+[controller_server-15] [INFO] [1795246251.572473947] [controller_server]: Deactivating
+[controller_server-15] [INFO] [1795246251.572483572] [controller_server]: Deactivating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-15] [INFO] [1795246251.572514571] [local_costmap.local_costmap]: Deactivating
+[lifecycle_manager-19] [INFO] [1795246251.577499880] [lifecycle_manager_navigation]: Destroying lifecycle_manager_navigation
+[bt_navigator-18] [INFO] [1795246251.577555504] [bt_navigator]: Cleaning up
+[coverage_planner_node-11] [INFO] [1795246251.578686011] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[behavior_server-17] [INFO] [1795246251.579878309] [behavior_server]: Cleaning up
+[localization_health_monitor_node-10] [INFO] [1795246251.583037506] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[cmd_vel_arbiter-9] [INFO] [1795246251.594540413] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-7] [INFO] [1795246251.598947198] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-7] [INFO] [1795246251.599443850] [lifecycle_manager_localization]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_localization)
+[lifecycle_manager-7] [INFO] [1795246251.599746174] [lifecycle_manager_localization]: [34m[1mTerminating bond timer...[0m[0m
+[behavior_server-17] [INFO] [1795246251.604431617] [behavior_server]: Destroying bond (behavior_server) to lifecycle manager.
+[amcl-6] [INFO] [1795246251.606077068] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-6] [INFO] [1795246251.606141108] [amcl]: Running Nav2 LifecycleNode rcl preshutdown (amcl)
+[amcl-6] [INFO] [1795246251.606190106] [amcl]: Deactivating
+[amcl-6] [INFO] [1795246251.606202273] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[map_server-5] [INFO] [1795246251.608432164] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-5] [INFO] [1795246251.608502746] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[map_server-5] [INFO] [1795246251.608795487] [map_server]: Deactivating
+[map_server-5] [INFO] [1795246251.608826028] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[parameter_bridge-3] [INFO] [1795246251.614337530] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-6] [INFO] [1795246251.618358451] [amcl]: Cleaning up
+[map_server-5] [INFO] [1795246251.620354892] [map_server]: Cleaning up
+[map_server-5] [INFO] [1795246251.620462597] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[robot_state_publisher-2] [INFO] [1795246251.625513571] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-6] [INFO] [1795246251.634855375] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[map_server-5] [INFO] [1795246251.642935217] [map_server]: Destroying
+[amcl-6] [INFO] [1795246251.664475282] [amcl]: Destroying
+[lifecycle_manager-7] [INFO] [1795246251.666830836] [lifecycle_manager_localization]: Destroying lifecycle_manager_localization
+[behavior_server-17] [INFO] [1795246251.694938705] [behavior_server]: Destroying
+[controller_server-15] [INFO] [1795246251.728919148] [controller_server]: Destroying bond (controller_server) to lifecycle manager.
+[controller_server-15] [INFO] [1795246251.739237881] [controller_server]: Cleaning up
+[controller_server-15] [INFO] [1795246251.739275464] [controller_server]: Cleaning up controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-15] [INFO] [1795246251.739333337] [local_costmap.local_costmap]: Cleaning up
+[INFO] [lifecycle_manager-19]: process has finished cleanly [pid 841858]
+[controller_server-15] [INFO] [1795246251.773161535] [controller_server]: Destroying bond (controller_server) to lifecycle manager.
+[bt_navigator-18] [INFO] [1795246251.777001503] [bt_navigator]: Completed Cleaning up
+[bt_navigator-18] [INFO] [1795246251.777069835] [bt_navigator]: Destroying bond (bt_navigator) to lifecycle manager.
+[INFO] [localization_health_monitor_node-10]: process has finished cleanly [pid 841589]
+[controller_server-15] [INFO] [1795246251.781264543] [local_costmap.local_costmap]: Destroying
+[INFO] [cmd_vel_arbiter-9]: process has finished cleanly [pid 841588]
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 841426]
+[bt_navigator-18] [INFO] [1795246251.789385383] [bt_navigator]: Destroying
+[controller_server-15] [INFO] [1795246251.791499195] [controller_server]: Destroying
+[INFO] [coverage_planner_node-11]: process has finished cleanly [pid 841590]
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 841424]
+[INFO] [lifecycle_manager-7]: process has finished cleanly [pid 841586]
+[INFO] [map_server-5]: process has finished cleanly [pid 841584]
+[INFO] [amcl-6]: process has finished cleanly [pid 841585]
+[INFO] [cleaning_task_manager_node-12]: process has finished cleanly [pid 841591]
+[INFO] [ground_truth-13]: process has finished cleanly [pid 841592]
+[INFO] [behavior_server-17]: process has finished cleanly [pid 841856]
+[INFO] [coverage_meter-14]: process has finished cleanly [pid 841595]
+[INFO] [controller_server-15]: process has finished cleanly [pid 841854]
+[INFO] [bt_navigator-18]: process has finished cleanly [pid 841857]
+[planner_server-16] [INFO] [1795246251.939366402] [planner_server]: Deactivating plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795246251.939419276] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-16] [INFO] [1795246251.949714885] [planner_server]: Cleaning up
+[planner_server-16] [INFO] [1795246251.955758538] [global_costmap.global_costmap]: Cleaning up
+[planner_server-16] [INFO] [1795246251.959259433] [planner_server]: Cleaning up plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795246251.959404554] [planner_server]: Destroying plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795246251.968793023] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-16] [INFO] [1795246251.971205201] [global_costmap.global_costmap]: Destroying
+[planner_server-16] [INFO] [1795246251.976131887] [planner_server]: Destroying
+[INFO] [planner_server-16]: process has finished cleanly [pid 841855]
+[ERROR] [gazebo-1]: process[gazebo-1] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[INFO] [gazebo-1]: sending signal 'SIGTERM' to process[gazebo-1]
+[ERROR] [gazebo-1]: process has died [pid 841423, exit code -15, cmd 'ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim -s -r --headless-rendering -v 2 /home/xbs/ros2_sweeper_resume_project/results/sim-rerun-20261121-152814/multi_room/multi_room/run-1/scene.world --force-version 8'].
+[INFO] [launch]: process[gazebo-1] was required: shutting down launched system

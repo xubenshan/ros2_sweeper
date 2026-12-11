@@ -1,0 +1,39 @@
+Starting >>> kaiaai
+Starting >>> oomwoo_dock
+Starting >>> robot_cleaning_interfaces
+Finished <<< oomwoo_dock [1.71s]
+Starting >>> kaiaai_teleop
+Finished <<< kaiaai [1.74s]
+Starting >>> oomwoo_gazebo
+Finished <<< robot_cleaning_interfaces [2.66s]
+Starting >>> oomwoo_one
+Finished <<< oomwoo_gazebo [1.26s]
+Starting >>> oomwoo_msgs
+Finished <<< kaiaai_teleop [1.54s]
+Starting >>> explore_lite
+Finished <<< oomwoo_one [1.11s]
+Starting >>> oomwoo_sim_support
+Finished <<< explore_lite [1.67s]
+Starting >>> robot_motion_safety
+Finished <<< oomwoo_msgs [2.19s]
+Starting >>> oomwoo_clean
+Finished <<< oomwoo_sim_support [1.62s]
+Starting >>> robot_cleaning_manager
+Finished <<< robot_motion_safety [0.88s]
+Starting >>> robot_coverage_planner
+Finished <<< oomwoo_clean [1.49s]
+Starting >>> oomwoo_bringup
+Finished <<< robot_cleaning_manager [1.33s]
+Finished <<< oomwoo_bringup [0.40s]
+--- stderr: robot_coverage_planner
+/home/xbs/ros2_sweeper_resume_project/ros2_ws/src/robot_coverage_planner/test/coverage_test.cpp: In member function ‘virtual void GridMap_RotatedOriginAndBounds_Test::TestBody()’:
+/home/xbs/ros2_sweeper_resume_project/ros2_ws/src/robot_coverage_planner/test/coverage_test.cpp:27:39: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   27 |   const auto [x, y] = grid.center(cell);
+      |                                       ^
+---
+Finished <<< robot_coverage_planner [7.58s]
+Starting >>> robot_sweeper_bringup
+Finished <<< robot_sweeper_bringup [1.04s]
+
+Summary: 15 packages finished [14.7s]
+  1 package had stderr output: robot_coverage_planner

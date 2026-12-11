@@ -1,0 +1,361 @@
+[INFO] [launch]: All log files can be found below /home/xbs/.ros/log/2026-11-21-10-40-32-782154-ubuntu24.04-753450
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gazebo-1]: process started with pid [753465]
+[INFO] [robot_state_publisher-2]: process started with pid [753466]
+[INFO] [parameter_bridge-3]: process started with pid [753468]
+[INFO] [create-4]: process started with pid [753469]
+[robot_state_publisher-2] [INFO] [1795228833.206383281] [robot_state_publisher]: Robot initialized
+[create-4] [INFO] [1795228833.222702137] [ros_gz_sim]: Waiting messages on topic [robot_description].
+[gazebo-1] [1;33m[Wrn] [Conversions.cc:735] [0m[1;33m<gui><camera> can't be converted yet[0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [Conversions.cc:735] [0m[1;33m<gui><camera> can't be converted yet[0m[1;33m[0m
+[create-4] [INFO] [1795228834.015583878] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-4]: process has finished cleanly [pid 753469]
+[INFO] [map_server-5]: process started with pid [753538]
+[INFO] [amcl-6]: process started with pid [753539]
+[INFO] [lifecycle_manager-7]: process started with pid [753540]
+[INFO] [initialpose_pub-8]: process started with pid [753541]
+[INFO] [cmd_vel_arbiter-9]: process started with pid [753542]
+[INFO] [localization_health_monitor_node-10]: process started with pid [753544]
+[INFO] [coverage_planner_node-11]: process started with pid [753545]
+[INFO] [cleaning_task_manager_node-12]: process started with pid [753546]
+[INFO] [ground_truth-13]: process started with pid [753547]
+[INFO] [coverage_meter-14]: process started with pid [753548]
+[amcl-6] [INFO] [1795228834.212806530] [amcl]: 
+[amcl-6] 	amcl lifecycle node launched. 
+[amcl-6] 	Waiting on external lifecycle transitions to activate
+[amcl-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[amcl-6] [INFO] [1795228834.213182198] [amcl]: Creating
+[lifecycle_manager-7] [INFO] [1795228834.234314489] [lifecycle_manager_localization]: Creating
+[lifecycle_manager-7] [INFO] [1795228834.237880962] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[parameter_bridge-3] [INFO] [1795228834.260831427] [ros_gz_bridge]: Creating GZ->ROS Bridge: [clock (gz.msgs.Clock) -> clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.262280016] [ros_gz_bridge]: Creating GZ->ROS Bridge: [joint_states (gz.msgs.Model) -> joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.268100164] [ros_gz_bridge]: Creating GZ->ROS Bridge: [imu (gz.msgs.IMU) -> imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.273005850] [ros_gz_bridge]: Creating GZ->ROS Bridge: [odom (gz.msgs.Odometry) -> odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[map_server-5] [INFO] [1795228834.273494310] [map_server]: 
+[map_server-5] 	map_server lifecycle node launched. 
+[map_server-5] 	Waiting on external lifecycle transitions to activate
+[map_server-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-5] [INFO] [1795228834.273866020] [map_server]: Creating
+[parameter_bridge-3] [INFO] [1795228834.276959991] [ros_gz_bridge]: Creating GZ->ROS Bridge: [odom_wheel (gz.msgs.Odometry) -> odom_wheel (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.280361087] [ros_gz_bridge]: Creating GZ->ROS Bridge: [odom_truth (gz.msgs.Odometry) -> odom_truth (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.282802222] [ros_gz_bridge]: Creating GZ->ROS Bridge: [tf (gz.msgs.Pose_V) -> tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.286119902] [ros_gz_bridge]: Creating ROS->GZ Bridge: [cmd_vel (geometry_msgs/msg/Twist) -> cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.288341660] [ros_gz_bridge]: Creating GZ->ROS Bridge: [scan (gz.msgs.LaserScan) -> scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.292194176] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/default/model/oomwoo_one/link/base_footprint/sensor/bumper_left/contact (gz.msgs.Contacts) -> bumper_left/contact (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.296818861] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/default/model/oomwoo_one/link/base_footprint/sensor/bumper_right/contact (gz.msgs.Contacts) -> bumper_right/contact (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.300942252] [ros_gz_bridge]: Creating GZ->ROS Bridge: [range_left (gz.msgs.LaserScan) -> range_left (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.302278924] [ros_gz_bridge]: Creating GZ->ROS Bridge: [range_right (gz.msgs.LaserScan) -> range_right (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.304359057] [ros_gz_bridge]: Creating GZ->ROS Bridge: [tof_front/points (gz.msgs.PointCloudPacked) -> tof_front/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.305902980] [ros_gz_bridge]: Creating GZ->ROS Bridge: [camera/image (gz.msgs.Image) -> camera/image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1795228834.308886825] [ros_gz_bridge]: Creating GZ->ROS Bridge: [camera/camera_info (gz.msgs.CameraInfo) -> camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[cleaning_task_manager_node-12] [INFO] [1795228834.338281607] [cleaning_task_manager]: task= state=IDLE completed=0 next=0/0
+[parameter_bridge-3] [INFO] [1795228834.663732848] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[coverage_meter-14] [INFO] [1795228834.722974456] [coverage_meter]: coverage_meter up; waiting for /map + truth
+[ground_truth-13] [INFO] [1795228834.731502531] [ground_truth]: ground_truth up (teleport-aware odom truth)
+[lifecycle_manager-7] [INFO] [1795228834.868907739] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-7] [INFO] [1795228834.868951489] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[map_server-5] [INFO] [1795228834.869411366] [map_server]: Configuring
+[map_server-5] [INFO] [1795228834.869455241] [map_io]: Loading yaml file: /home/xbs/ros2_sweeper_resume_project/install/oomwoo_sim_support/share/oomwoo_sim_support/maps/living_room.yaml
+[map_server-5] [INFO] [1795228834.870323578] [map_io]: resolution: 0.05
+[map_server-5] [INFO] [1795228834.870358287] [map_io]: origin[0]: -2.499
+[map_server-5] [INFO] [1795228834.870360287] [map_io]: origin[1]: -2.456
+[map_server-5] [INFO] [1795228834.870362078] [map_io]: origin[2]: 0
+[map_server-5] [INFO] [1795228834.870363995] [map_io]: free_thresh: 0.196
+[map_server-5] [INFO] [1795228834.870365662] [map_io]: occupied_thresh: 0.65
+[map_server-5] [INFO] [1795228834.870367703] [map_io]: mode: trinary
+[map_server-5] [INFO] [1795228834.870369912] [map_io]: negate: 0
+[map_server-5] [INFO] [1795228834.870779663] [map_io]: Loading image_file: /home/xbs/ros2_sweeper_resume_project/install/oomwoo_sim_support/share/oomwoo_sim_support/maps/living_room.pgm
+[map_server-5] [INFO] [1795228834.871016581] [map_io]: Read map /home/xbs/ros2_sweeper_resume_project/install/oomwoo_sim_support/share/oomwoo_sim_support/maps/living_room.pgm: 100 X 98 map @ 0.05 m/cell
+[lifecycle_manager-7] [INFO] [1795228834.882259458] [lifecycle_manager_localization]: [34m[1mConfiguring amcl[0m[0m
+[amcl-6] [INFO] [1795228834.882694502] [amcl]: Configuring
+[amcl-6] [INFO] [1795228834.882741002] [amcl]: initTransforms
+[amcl-6] [INFO] [1795228834.892930959] [amcl]: initPubSub
+[amcl-6] [INFO] [1795228834.902004911] [amcl]: Subscribed to map topic.
+[lifecycle_manager-7] [INFO] [1795228834.909174564] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[map_server-5] [INFO] [1795228834.909485732] [map_server]: Activating
+[map_server-5] [INFO] [1795228834.909830942] [map_server]: Creating bond (map_server) to lifecycle manager.
+[coverage_meter-14] [INFO] [1795228834.910951946] [coverage_meter]: map 100x98 @ 0.050m, 7780 free cells (reachable set computed at first truth pose)
+[amcl-6] [INFO] [1795228834.911776116] [amcl]: Received a 100 X 98 map @ 0.050 m/pix
+[lifecycle_manager-7] [INFO] [1795228835.013585892] [lifecycle_manager_localization]: Server map_server connected with bond.
+[lifecycle_manager-7] [INFO] [1795228835.013633768] [lifecycle_manager_localization]: [34m[1mActivating amcl[0m[0m
+[amcl-6] [INFO] [1795228835.014384937] [amcl]: Activating
+[amcl-6] [INFO] [1795228835.014429771] [amcl]: initialPoseReceived
+[amcl-6] [INFO] [1795228835.014484938] [amcl]: Setting pose (0.000000): 0.320 1.590 0.000
+[amcl-6] [INFO] [1795228835.014862648] [amcl]: Creating bond (amcl) to lifecycle manager.
+[lifecycle_manager-7] [INFO] [1795228835.119971771] [lifecycle_manager_localization]: Server amcl connected with bond.
+[lifecycle_manager-7] [INFO] [1795228835.120024229] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-7] [INFO] [1795228835.120029521] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="range_left"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="range_right"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="imu"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="laser_scan_sensor"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="oomwoo_one"]/link[@name="base_footprint"]/sensor[@name="tof_front"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33m[Wrn] [OBJLoader.cc:91] [0m[1;33mBoth `d` and `Tr` parameters defined for "Chair". Use the value of `d` for dissolve (line 8 in .mtl.)[0m
+[gazebo-1] [1;33m[0m
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+[ground_truth-13] [INFO] [1795228836.490997564] [ground_truth]: ground_truth: using /odom_truth as truth (wheel-odom mode)
+[coverage_meter-14] [INFO] [1795228836.503796657] [coverage_meter]: serviceable cells from start (80, 56): 5450 (raw reachable 7780, edge_margin 0.15m deferred to floor-care)
+[amcl-6] [INFO] [1795228836.764219146] [amcl]: createLaserObject
+[localization_health_monitor_node-10] [INFO] [1795228836.817763733] [localization_health_monitor]: Localization DEGRADED: map-to-base transform unavailable
+[coverage_meter-14] [INFO] [1795228837.774845486] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=1.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[initialpose_pub-8] [INFO] [1795228837.785383945] [initialpose_pub]: AMCL localized after 0.5s (0 backstop seed(s)) — releasing navigation
+[INFO] [initialpose_pub-8]: process has finished cleanly [pid 753541]
+[INFO] [controller_server-15]: process started with pid [753752]
+[INFO] [planner_server-16]: process started with pid [753753]
+[INFO] [behavior_server-17]: process started with pid [753754]
+[INFO] [bt_navigator-18]: process started with pid [753755]
+[INFO] [lifecycle_manager-19]: process started with pid [753756]
+[planner_server-16] [INFO] [1795228838.070248659] [planner_server]: 
+[planner_server-16] 	planner_server lifecycle node launched. 
+[planner_server-16] 	Waiting on external lifecycle transitions to activate
+[planner_server-16] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-16] [INFO] [1795228838.073100337] [planner_server]: Creating
+[lifecycle_manager-19] [INFO] [1795228838.080415741] [lifecycle_manager_navigation]: Creating
+[lifecycle_manager-19] [INFO] [1795228838.085500261] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[planner_server-16] [INFO] [1795228838.087913604] [global_costmap.global_costmap]: 
+[planner_server-16] 	global_costmap lifecycle node launched. 
+[planner_server-16] 	Waiting on external lifecycle transitions to activate
+[planner_server-16] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-16] [INFO] [1795228838.088339522] [global_costmap.global_costmap]: Creating Costmap
+[controller_server-15] [INFO] [1795228838.115503172] [controller_server]: 
+[controller_server-15] 	controller_server lifecycle node launched. 
+[controller_server-15] 	Waiting on external lifecycle transitions to activate
+[controller_server-15] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-15] [INFO] [1795228838.121884031] [controller_server]: Creating controller server
+[controller_server-15] [INFO] [1795228838.141032774] [local_costmap.local_costmap]: 
+[controller_server-15] 	local_costmap lifecycle node launched. 
+[controller_server-15] 	Waiting on external lifecycle transitions to activate
+[controller_server-15] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-15] [INFO] [1795228838.141531067] [local_costmap.local_costmap]: Creating Costmap
+[behavior_server-17] [INFO] [1795228838.141856194] [behavior_server]: 
+[behavior_server-17] 	behavior_server lifecycle node launched. 
+[behavior_server-17] 	Waiting on external lifecycle transitions to activate
+[behavior_server-17] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-18] [INFO] [1795228838.148179094] [bt_navigator]: 
+[bt_navigator-18] 	bt_navigator lifecycle node launched. 
+[bt_navigator-18] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-18] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-18] [INFO] [1795228838.151377648] [bt_navigator]: Creating
+[lifecycle_manager-19] [INFO] [1795228838.329759107] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-19] [INFO] [1795228838.329805816] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-15] [INFO] [1795228838.330352568] [controller_server]: Configuring controller interface
+[controller_server-15] [INFO] [1795228838.330372360] [controller_server]: getting progress checker plugins..
+[controller_server-15] [INFO] [1795228838.330994946] [controller_server]: getting goal checker plugins..
+[controller_server-15] [INFO] [1795228838.331136655] [controller_server]: Controller frequency set to 5.0000Hz
+[controller_server-15] [INFO] [1795228838.331160155] [local_costmap.local_costmap]: Configuring
+[controller_server-15] [INFO] [1795228838.348731516] [local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[controller_server-15] [INFO] [1795228838.359804310] [local_costmap.local_costmap]: Subscribed to Topics: scan front_tof
+[controller_server-15] [INFO] [1795228838.373478906] [local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[controller_server-15] [INFO] [1795228838.373514698] [local_costmap.local_costmap]: Using plugin "voxel_layer"
+[controller_server-15] [INFO] [1795228838.374454285] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[controller_server-15] [INFO] [1795228838.391480853] [local_costmap.local_costmap]: Initialized plugin "voxel_layer"
+[controller_server-15] [INFO] [1795228838.391513061] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-15] [INFO] [1795228838.391959480] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-15] [ERROR] [1795228838.412196269] [local_costmap.local_costmap]: The configured inflation radius (0.100) is smaller than the computed inscribed radius (0.181) of your footprint, it is highly recommended to set inflation radius to be at least as big as the inscribed radius to avoid collisions
+[controller_server-15] [INFO] [1795228838.423905190] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-15] [INFO] [1795228838.424189316] [controller_server]: Controller Server has progress_checker  progress checkers available.
+[controller_server-15] [INFO] [1795228838.424793069] [controller_server]: Created goal checker : goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-15] [INFO] [1795228838.425913948] [controller_server]: Controller Server has goal_checker  goal checkers available.
+[controller_server-15] [INFO] [1795228838.426820827] [controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-15] [INFO] [1795228838.432508433] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-19] [INFO] [1795228838.448028203] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-16] [INFO] [1795228838.448917915] [planner_server]: Configuring
+[planner_server-16] [INFO] [1795228838.448945248] [global_costmap.global_costmap]: Configuring
+[planner_server-16] [INFO] [1795228838.462254426] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-16] [INFO] [1795228838.465875565] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[planner_server-16] [INFO] [1795228838.468876536] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-16] [INFO] [1795228838.468906452] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[planner_server-16] [INFO] [1795228838.470816877] [global_costmap.global_costmap]: Subscribed to Topics: scan front_tof
+[planner_server-16] [INFO] [1795228838.482686007] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[planner_server-16] [INFO] [1795228838.482718549] [global_costmap.global_costmap]: Using plugin "voxel_layer"
+[planner_server-16] [INFO] [1795228838.482861925] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[planner_server-16] [INFO] [1795228838.492387129] [global_costmap.global_costmap]: Initialized plugin "voxel_layer"
+[planner_server-16] [INFO] [1795228838.492413004] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-16] [INFO] [1795228838.493990511] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-16] [ERROR] [1795228838.503123130] [global_costmap.global_costmap]: The configured inflation radius (0.100) is smaller than the computed inscribed radius (0.181) of your footprint, it is highly recommended to set inflation radius to be at least as big as the inscribed radius to avoid collisions
+[planner_server-16] [INFO] [1795228838.505719307] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 100 X 98 at 0.050000 m/pix
+[planner_server-16] [INFO] [1795228838.506158934] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[planner_server-16] [INFO] [1795228838.506193892] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795228838.506427602] [planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-19] [INFO] [1795228838.515435471] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-17] [INFO] [1795228838.516522058] [behavior_server]: Configuring
+[behavior_server-17] [INFO] [1795228838.524440632] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors::Spin
+[behavior_server-17] [INFO] [1795228838.525494219] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors::BackUp
+[behavior_server-17] [INFO] [1795228838.528251813] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors::DriveOnHeading
+[behavior_server-17] [INFO] [1795228838.529259192] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors::Wait
+[behavior_server-17] [INFO] [1795228838.529917528] [behavior_server]: Creating behavior plugin assisted_teleop of type nav2_behaviors::AssistedTeleop
+[behavior_server-17] [INFO] [1795228838.540275195] [behavior_server]: Configuring spin
+[behavior_server-17] [INFO] [1795228838.552108742] [behavior_server]: Configuring backup
+[behavior_server-17] [INFO] [1795228838.559939814] [behavior_server]: Configuring drive_on_heading
+[behavior_server-17] [INFO] [1795228838.561527987] [behavior_server]: Configuring wait
+[behavior_server-17] [INFO] [1795228838.569110059] [behavior_server]: Configuring assisted_teleop
+[lifecycle_manager-19] [INFO] [1795228838.576714714] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-18] [INFO] [1795228838.577824886] [bt_navigator]: Configuring
+[bt_navigator-18] [INFO] [1795228838.588814471] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
+[bt_navigator-18] [WARN] [1795228838.596058166] [bt_navigator]: Error_code parameters were not set. Using default values of: follow_path_error_code compute_path_error_code
+[bt_navigator-18] Make sure these match your BT and there are not other sources of error codes youreported to your application
+[bt_navigator-18] [INFO] [1795228838.672690471] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
+[lifecycle_manager-19] [INFO] [1795228838.697619612] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-15] [INFO] [1795228838.700951250] [controller_server]: Activating
+[controller_server-15] [INFO] [1795228838.701506669] [local_costmap.local_costmap]: Activating
+[controller_server-15] [INFO] [1795228838.701512669] [local_costmap.local_costmap]: Checking transform
+[controller_server-15] [INFO] [1795228838.701845004] [local_costmap.local_costmap]: start
+[controller_server-15] [INFO] [1795228838.953807214] [controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-15] [INFO] [1795228838.953849464] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795228838.958105981] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-16] [INFO] [1795228838.958790317] [planner_server]: Activating
+[planner_server-16] [INFO] [1795228838.958826484] [global_costmap.global_costmap]: Activating
+[planner_server-16] [INFO] [1795228838.958832109] [global_costmap.global_costmap]: Checking transform
+[planner_server-16] [INFO] [1795228838.958862192] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[coverage_meter-14] [INFO] [1795228839.072698604] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=2.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795228839.458948144] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[planner_server-16] [INFO] [1795228839.958941220] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[planner_server-16] [INFO] [1795228840.458963259] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[coverage_meter-14] [INFO] [1795228840.628480353] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=3.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795228840.959226549] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[planner_server-16] [INFO] [1795228841.458990383] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation at time 3.820000, but only time 8.600000 is in the buffer, when looking up transform from frame [base_link] to frame [map]
+[coverage_meter-14] [INFO] [1795228841.696215583] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=4.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795228841.958978844] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 4.200000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228842.458989100] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 4.540000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228842.958970940] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 4.920000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[coverage_meter-14] [INFO] [1795228843.059492761] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=5.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[amcl-6] [INFO] [1795228843.062268564] [amcl]: Message Filter dropping message: frame 'base_scan' at time 0.002 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[localization_health_monitor_node-10] [INFO] [1795228843.417800119] [localization_health_monitor]: Localization HEALTHY: transient localization degradation cleared
+[planner_server-16] [INFO] [1795228843.459015577] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 5.260000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228843.959077797] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 5.620000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228844.459188396] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 5.960000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[coverage_meter-14] [INFO] [1795228844.505977626] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=6.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795228844.959327413] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 6.300000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228845.459181141] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 6.660000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[coverage_meter-14] [INFO] [1795228845.898634375] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=7.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795228845.959811705] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 7.020000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228846.458947935] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 7.420000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228846.959111378] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 7.800000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[coverage_meter-14] [INFO] [1795228847.224320829] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=8.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795228847.458954740] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 8.160000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228847.959472855] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 8.540000 but the earliest data is at time 8.600000, when looking up transform from frame [base_link] to frame [map]
+[planner_server-16] [INFO] [1795228848.459244138] [global_costmap.global_costmap]: start
+[coverage_meter-14] [INFO] [1795228848.595381983] [coverage_meter]: COVERAGE_REPORT coverage=0.0090 efficiency=0.0000 revisit_ratio=0.0000 path_m=0.00 ideal_m=34.06 reachable_cells=5450 sim_t=9.0 target_hit=False t_target=None pose_jumps=0 sim_unstable=False
+[planner_server-16] [INFO] [1795228848.972511268] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795228848.974908569] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795228848.978057749] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-17] [INFO] [1795228848.978310500] [behavior_server]: Activating
+[behavior_server-17] [INFO] [1795228848.978419583] [behavior_server]: Activating spin
+[behavior_server-17] [INFO] [1795228848.978430834] [behavior_server]: Activating backup
+[behavior_server-17] [INFO] [1795228848.978436750] [behavior_server]: Activating drive_on_heading
+[behavior_server-17] [INFO] [1795228848.978448875] [behavior_server]: Activating wait
+[behavior_server-17] [INFO] [1795228848.978458584] [behavior_server]: Activating assisted_teleop
+[behavior_server-17] [INFO] [1795228848.978467042] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795228848.988278832] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-18] [INFO] [1795228848.988760667] [bt_navigator]: Activating
+[bt_navigator-18] [INFO] [1795228849.106146812] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795228849.111362375] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lifecycle_manager-19]: sending signal 'SIGINT' to process[lifecycle_manager-19]
+[INFO] [bt_navigator-18]: sending signal 'SIGINT' to process[bt_navigator-18]
+[INFO] [behavior_server-17]: sending signal 'SIGINT' to process[behavior_server-17]
+[INFO] [planner_server-16]: sending signal 'SIGINT' to process[planner_server-16]
+[INFO] [controller_server-15]: sending signal 'SIGINT' to process[controller_server-15]
+[INFO] [coverage_meter-14]: sending signal 'SIGINT' to process[coverage_meter-14]
+[INFO] [ground_truth-13]: sending signal 'SIGINT' to process[ground_truth-13]
+[INFO] [cleaning_task_manager_node-12]: sending signal 'SIGINT' to process[cleaning_task_manager_node-12]
+[INFO] [coverage_planner_node-11]: sending signal 'SIGINT' to process[coverage_planner_node-11]
+[INFO] [localization_health_monitor_node-10]: sending signal 'SIGINT' to process[localization_health_monitor_node-10]
+[INFO] [cmd_vel_arbiter-9]: sending signal 'SIGINT' to process[cmd_vel_arbiter-9]
+[INFO] [lifecycle_manager-7]: sending signal 'SIGINT' to process[lifecycle_manager-7]
+[INFO] [amcl-6]: sending signal 'SIGINT' to process[amcl-6]
+[INFO] [map_server-5]: sending signal 'SIGINT' to process[map_server-5]
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [robot_state_publisher-2]: sending signal 'SIGINT' to process[robot_state_publisher-2]
+[INFO] [gazebo-1]: sending signal 'SIGINT' to process[gazebo-1]
+[lifecycle_manager-19] [INFO] [1795228849.132907838] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-19] [INFO] [1795228849.132996755] [lifecycle_manager_navigation]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_navigation)
+[bt_navigator-18] [INFO] [1795228849.134684179] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[bt_navigator-18] [INFO] [1795228849.134748762] [bt_navigator]: Running Nav2 LifecycleNode rcl preshutdown (bt_navigator)
+[bt_navigator-18] [INFO] [1795228849.134795513] [bt_navigator]: Deactivating
+[bt_navigator-18] [INFO] [1795228849.134811596] [bt_navigator]: Destroying bond (bt_navigator) to lifecycle manager.
+[behavior_server-17] [INFO] [1795228849.136878646] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[behavior_server-17] [INFO] [1795228849.136945480] [behavior_server]: Running Nav2 LifecycleNode rcl preshutdown (behavior_server)
+[behavior_server-17] [INFO] [1795228849.136983688] [behavior_server]: Deactivating
+[behavior_server-17] [INFO] [1795228849.137006272] [behavior_server]: Destroying bond (behavior_server) to lifecycle manager.
+[planner_server-16] [INFO] [1795228849.139311906] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner_server-16] [INFO] [1795228849.139399823] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[planner_server-16] [INFO] [1795228849.139440907] [planner_server]: Deactivating
+[planner_server-16] [INFO] [1795228849.139455782] [global_costmap.global_costmap]: Deactivating
+[controller_server-15] [INFO] [1795228849.141750833] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[controller_server-15] [INFO] [1795228849.141857000] [controller_server]: Running Nav2 LifecycleNode rcl preshutdown (controller_server)
+[controller_server-15] [INFO] [1795228849.141937875] [controller_server]: Deactivating
+[controller_server-15] [INFO] [1795228849.141945708] [controller_server]: Deactivating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-15] [INFO] [1795228849.141959167] [local_costmap.local_costmap]: Deactivating
+[bt_navigator-18] [INFO] [1795228849.145713474] [bt_navigator]: Cleaning up
+[behavior_server-17] [INFO] [1795228849.148077733] [behavior_server]: Cleaning up
+[coverage_planner_node-11] [INFO] [1795228849.152362001] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[localization_health_monitor_node-10] [INFO] [1795228849.154019633] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[behavior_server-17] [INFO] [1795228849.154098050] [behavior_server]: Destroying bond (behavior_server) to lifecycle manager.
+[cmd_vel_arbiter-9] [INFO] [1795228849.155866890] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-7] [INFO] [1795228849.165070011] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-7] [INFO] [1795228849.165161970] [lifecycle_manager_localization]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_localization)
+[lifecycle_manager-7] [INFO] [1795228849.165198595] [lifecycle_manager_localization]: [34m[1mTerminating bond timer...[0m[0m
+[amcl-6] [INFO] [1795228849.165735014] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-6] [INFO] [1795228849.165785097] [amcl]: Running Nav2 LifecycleNode rcl preshutdown (amcl)
+[amcl-6] [INFO] [1795228849.165833723] [amcl]: Deactivating
+[amcl-6] [INFO] [1795228849.165845764] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[lifecycle_manager-19] [INFO] [1795228849.168785610] [lifecycle_manager_navigation]: Destroying lifecycle_manager_navigation
+[map_server-5] [INFO] [1795228849.170228574] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-5] [INFO] [1795228849.170317324] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[map_server-5] [INFO] [1795228849.170361991] [map_server]: Deactivating
+[map_server-5] [INFO] [1795228849.170369574] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[parameter_bridge-3] [INFO] [1795228849.174926343] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-6] [INFO] [1795228849.177096602] [amcl]: Cleaning up
+[robot_state_publisher-2] [INFO] [1795228849.179835113] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-5] [INFO] [1795228849.181026701] [map_server]: Cleaning up
+[map_server-5] [INFO] [1795228849.181052368] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[amcl-6] [INFO] [1795228849.191139617] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[map_server-5] [INFO] [1795228849.198425522] [map_server]: Destroying
+[lifecycle_manager-7] [INFO] [1795228849.208117603] [lifecycle_manager_localization]: Destroying lifecycle_manager_localization
+[amcl-6] [INFO] [1795228849.217094807] [amcl]: Destroying
+[behavior_server-17] [INFO] [1795228849.252024407] [behavior_server]: Destroying
+[bt_navigator-18] [INFO] [1795228849.294032412] [bt_navigator]: Completed Cleaning up
+[bt_navigator-18] [INFO] [1795228849.294083579] [bt_navigator]: Destroying bond (bt_navigator) to lifecycle manager.
+[bt_navigator-18] [INFO] [1795228849.299954853] [bt_navigator]: Destroying
+[controller_server-15] [INFO] [1795228849.302356071] [controller_server]: Destroying bond (controller_server) to lifecycle manager.
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 753468]
+[controller_server-15] [INFO] [1795228849.313069698] [controller_server]: Cleaning up
+[controller_server-15] [INFO] [1795228849.313113781] [controller_server]: Cleaning up controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-15] [INFO] [1795228849.313148490] [local_costmap.local_costmap]: Cleaning up
+[INFO] [coverage_planner_node-11]: process has finished cleanly [pid 753545]
+[controller_server-15] [INFO] [1795228849.330784853] [controller_server]: Destroying bond (controller_server) to lifecycle manager.
+[INFO] [cmd_vel_arbiter-9]: process has finished cleanly [pid 753542]
+[controller_server-15] [INFO] [1795228849.337064587] [local_costmap.local_costmap]: Destroying
+[INFO] [lifecycle_manager-19]: process has finished cleanly [pid 753756]
+[INFO] [localization_health_monitor_node-10]: process has finished cleanly [pid 753544]
+[controller_server-15] [INFO] [1795228849.343050820] [controller_server]: Destroying
+[INFO] [map_server-5]: process has finished cleanly [pid 753538]
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 753466]
+[INFO] [lifecycle_manager-7]: process has finished cleanly [pid 753540]
+[INFO] [amcl-6]: process has finished cleanly [pid 753539]
+[INFO] [cleaning_task_manager_node-12]: process has finished cleanly [pid 753546]
+[INFO] [behavior_server-17]: process has finished cleanly [pid 753754]
+[INFO] [ground_truth-13]: process has finished cleanly [pid 753547]
+[INFO] [coverage_meter-14]: process has finished cleanly [pid 753548]
+[INFO] [bt_navigator-18]: process has finished cleanly [pid 753755]
+[INFO] [controller_server-15]: process has finished cleanly [pid 753752]
+[planner_server-16] [INFO] [1795228849.460073506] [planner_server]: Deactivating plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795228849.460126631] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-16] [INFO] [1795228849.470446548] [planner_server]: Cleaning up
+[planner_server-16] [INFO] [1795228849.474489731] [global_costmap.global_costmap]: Cleaning up
+[planner_server-16] [INFO] [1795228849.479496502] [planner_server]: Cleaning up plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795228849.479641752] [planner_server]: Destroying plugin GridBased of type NavfnPlanner
+[planner_server-16] [INFO] [1795228849.486711114] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-16] [INFO] [1795228849.488953540] [global_costmap.global_costmap]: Destroying
+[planner_server-16] [INFO] [1795228849.492710639] [planner_server]: Destroying
+[INFO] [planner_server-16]: process has finished cleanly [pid 753753]
+[ERROR] [gazebo-1]: process[gazebo-1] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[INFO] [gazebo-1]: sending signal 'SIGTERM' to process[gazebo-1]
+[ERROR] [gazebo-1]: process has died [pid 753465, exit code -15, cmd 'ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim -s -r --headless-rendering -v 2 /home/xbs/ros2_sweeper_resume_project/install/oomwoo_gazebo/share/oomwoo_gazebo/worlds/living_room.world --force-version 8'].
+[INFO] [launch]: process[gazebo-1] was required: shutting down launched system
