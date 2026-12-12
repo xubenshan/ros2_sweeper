@@ -271,6 +271,7 @@ def configure(context):
     sweep_tree = ''
     pose_tree = ''
     through_tree = ''
+    gap_through_tree = ''
     gap_controller = {}
     tree_dir = None
     bt_dir = get_package_share_path('nav2_bt_navigator') / 'behavior_trees'
@@ -278,7 +279,7 @@ def configure(context):
         controller = yaml.safe_load(nav_file)['controller_server']['ros__parameters']
     checkers = controller.get('goal_checker_plugins', ['goal_checker'])
 
-    def customized_tree(template, filename, checker='', planner=''):
+    def customized_tree(template, filename, checker='', planner='', pass_radius=None):
         nonlocal tree_dir
         if tree_dir is None:
             tree_dir = tempfile.TemporaryDirectory(prefix='sweeper-bt-')
@@ -293,25 +294,54 @@ def configure(context):
                         sequence.remove(selector)
             for compute in behavior.iter('ComputePathToPose'):
                 compute.set('planner_id', planner)
+            for compute in behavior.iter('ComputePathThroughPoses'):
+                compute.set('planner_id', planner)
+        if pass_radius is not None:
+            root = behavior.getroot()
+            parent_map = {child: parent for parent in root.iter() for child in parent}
+            for remove in list(root.iter('RemovePassedGoals')):
+                remove.set('radius', f'{pass_radius:.2f}')
+                parent = parent_map.get(remove)
+                pipeline = next(root.iter('PipelineSequence'), None)
+                if parent is not None and pipeline is not None and parent is not pipeline:
+                    rate_index = next(
+                        (i for i, elem in enumerate(pipeline) if elem.tag == 'RateController'),
+                        None,
+                    )
+                    if rate_index is not None:
+                        parent.remove(remove)
+                        pipeline.insert(rate_index, remove)
         destination = Path(tree_dir.name) / filename
         behavior.write(destination, encoding='utf-8', xml_declaration=True)
         return str(destination)
 
-    if direct_sweep_navigation:
-        sweep_tree = customized_tree(
-            'navigate_to_pose_w_replanning_and_recovery.xml',
-            'navigate_coverage_sweep.xml', checker=checkers[0], planner='CoverageDirect')
+    use_through_poses = value('use_through_poses') == 'true'
+    if value('implementation') == 'cpp':
+        pose_template = 'navigate_w_recovery_and_replanning_only_if_path_becomes_invalid.xml'
+        through_template = 'navigate_through_poses_w_replanning_and_recovery.xml'
+        if direct_sweep_navigation:
+            sweep_tree = customized_tree(
+                'navigate_to_pose_w_replanning_and_recovery.xml',
+                'navigate_coverage_sweep.xml', checker=checkers[0], planner='CoverageDirect')
+        else:
+            sweep_tree = customized_tree(
+                pose_template, 'navigate_coverage_sweep.xml', checker=checkers[0])
+        pose_tree = customized_tree(pose_template, 'navigate_pose.xml', checker=checkers[0])
+        through_tree = customized_tree(
+            through_template, 'navigate_through.xml', checker=checkers[0],
+            planner='CoverageDirect' if direct_sweep_navigation else '', pass_radius=0.20)
+        gap_through_tree = through_tree
 
     if benchmark_nav and mode == 'localize' and value('implementation') == 'cpp' and (
         value('precise_gap_navigation') == 'true'
     ):
-        pose_template = 'navigate_to_pose_w_replanning_and_recovery.xml'
+        pose_template = 'navigate_w_recovery_and_replanning_only_if_path_becomes_invalid.xml'
+        through_template = 'navigate_through_poses_w_replanning_and_recovery.xml'
         gap_tree = customized_tree(
             pose_template, 'navigate_gap.xml', checker='coverage_gap_checker')
-        pose_tree = customized_tree(pose_template, 'navigate_pose.xml', checker=checkers[0])
-        through_tree = customized_tree(
-            'navigate_through_poses_w_replanning_and_recovery.xml',
-            'navigate_through.xml', checker=checkers[0])
+        gap_through_tree = customized_tree(
+            through_template, 'navigate_gap_through.xml',
+            checker='coverage_gap_checker', pass_radius=0.18)
         gap_controller = {
             'goal_checker_plugins': [*checkers, 'coverage_gap_checker'],
             'coverage_gap_checker.plugin': 'nav2_controller::SimpleGoalChecker',
@@ -458,6 +488,9 @@ def configure(context):
                                   'adjust_blocked_gap_goals': value('guard_gap_goals') == 'true',
                                   'sweep_behavior_tree': sweep_tree,
                                   'gap_behavior_tree': gap_tree,
+                                  'through_behavior_tree': through_tree,
+                                  'gap_through_behavior_tree': gap_through_tree,
+                                  'use_through_poses': use_through_poses,
                                   'early_gap_replan': value('early_gap_replan') == 'true',
                                   'gap_progress_timeout_s': int(value('gap_progress_timeout_s')),
                                   'gap_navigation_retries': int(value('gap_navigation_retries')),
@@ -540,6 +573,7 @@ def generate_launch_description():
         # Optional experiment: preserve short, collision-checked sweep connectors.
         # CoverageDirectPlanner falls back to NavFn for unsafe or longer transits.
         DeclareLaunchArgument('direct_sweep_navigation', default_value='false', choices=boolean),
+        DeclareLaunchArgument('use_through_poses', default_value='true', choices=boolean),
         DeclareLaunchArgument('safety', default_value='true', choices=boolean),
         DeclareLaunchArgument('task_manager', default_value='true', choices=boolean),
         DeclareLaunchArgument('evaluate', default_value='false', choices=boolean),

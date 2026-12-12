@@ -8,6 +8,7 @@
 #include "robot_cleaning_manager/replan_policy.hpp"
 #include "robot_cleaning_manager/recovery_executor.hpp"
 #include "robot_cleaning_manager/task_state.hpp"
+#include "robot_cleaning_manager/waypoint_batcher.hpp"
 #include "robot_cleaning_manager/waypoint_guard.hpp"
 
 #include <algorithm>
@@ -119,8 +120,16 @@ public:
       declare_parameter("minimum_gap_distance_budget_m", 0.50)),
     sweep_behavior_tree_(declare_parameter<std::string>("sweep_behavior_tree", "")),
     gap_behavior_tree_(declare_parameter<std::string>("gap_behavior_tree", "")),
+    through_behavior_tree_(declare_parameter<std::string>("through_behavior_tree", "")),
+    gap_through_behavior_tree_(declare_parameter<std::string>("gap_through_behavior_tree", "")),
+    use_through_poses_(declare_parameter("use_through_poses", true)),
     planning_requests_(PlanningRequestOptions{
         cleaning_radius_, target_path_efficiency_, minimum_gap_distance_budget_m_}),
+    waypoint_batcher_(WaypointBatchConfig{
+        static_cast<std::size_t>(std::max<int>(1, declare_parameter<int>("batch_max_poses", 8))),
+        declare_parameter("batch_max_length_m", 3.2),
+        declare_parameter("batch_max_turn_rad", 0.7853981633974483),
+        declare_parameter("batch_min_pair_separation_m", 0.26)}),
     waypoint_guard_(WaypointGuardConfig{
         declare_parameter("waypoint_adjustment_radius_m", 0.15),
         declare_parameter("maximum_adjustment_connector_m", 0.80),
@@ -337,6 +346,9 @@ public:
         attempts_ = 0;
         consecutive_failures_ = 0;
         early_replan_attempted_ = false;
+        active_batch_size_ = 1;
+        single_pose_fallback_ = false;
+        stopping_for_coverage_ = false;
         nav_missing_since_.reset();
         pause_ownership_.clear();
         planning_in_flight_ = false;
@@ -461,12 +473,13 @@ private:
     }
   }
 
-  void publish_navigation_goal(const Pose & pose, bool adjusted)
+  void publish_navigation_goal(
+    const Pose & pose, bool adjusted, const std::string & behavior_tree,
+    bool through_poses, std::size_t batch_size)
   {
     if (!navigation_goal_pub_) {
       return;
     }
-    const auto behavior_tree = current_.pass > 0 ? gap_behavior_tree_ : sweep_behavior_tree_;
     std_msgs::msg::String message;
     std::ostringstream event;
     event << "{\"stamp_ns\":" << now().nanoseconds()
@@ -479,6 +492,8 @@ private:
           << ",\"adjusted\":" << (adjusted ? "true" : "false")
           << ",\"x\":" << pose.pose.position.x
           << ",\"y\":" << pose.pose.position.y
+          << ",\"mode\":\"" << (through_poses ? "through_poses" : "to_pose")
+          << "\",\"batch_size\":" << batch_size
           << ",\"behavior_tree\":\"" << behavior_tree << "\"}";
     message.data = event.str();
     navigation_goal_pub_->publish(message);
@@ -723,6 +738,9 @@ private:
       record_event("LOCALIZATION_AUTO_RESUME", CleaningEvent::INFO,
         "Localization stable; starting the saved route");
     }
+    active_batch_size_ = 1;
+    single_pose_fallback_ = false;
+    stopping_for_coverage_ = false;
     transition_to(TaskState::running, "route ready");
   }
 
@@ -863,9 +881,10 @@ private:
       const auto & goal_cost = gap && from &&
         WaypointGuard::is_sharp_turn(*from, current_.path, current_.next) ?
         turn_point_cost : raw_point_cost;
-      if (goal_cost(goal.pose.position) < kNav2InscribedCost && (!short_connector ||
-        WaypointGuard::clear_connector(resolution, raw_point_cost, *from, goal, true)))
-      {
+      const bool goal_clear = goal_cost(goal.pose.position) < kNav2InscribedCost;
+      const bool connector_clear = !short_connector ||
+        WaypointGuard::clear_connector(resolution, raw_point_cost, *from, goal, true);
+      if (goal_clear && connector_clear) {
         break;
       }
       if (from) {
@@ -876,6 +895,11 @@ private:
             gap ? "gap" : "sweep", current_.next);
           break;
         }
+      }
+      if (goal_clear) {
+        // The waypoint itself is free in live costmaps; let Nav2 route around
+        // the corner instead of discarding reachable floor.
+        break;
       }
       // Nav2 publishes inscribed and lethal obstacle costs as 99 and 100.
       // Leave these targets available to later passes if the obstacle moves.
@@ -1004,6 +1028,16 @@ private:
     }
     nav_missing_since_.reset();
     if (nav_.busy()) {
+      if (use_planner_ && state() == TaskState::running && active_batch_size_ > 1 &&
+        !stopping_for_coverage_)
+      {
+        const auto decision = decide_completion(
+          current_.coverage, coverage_target_, coverage_completion_margin_, false);
+        if (decision.finish) {
+          stopping_for_coverage_ = true;
+          nav_.cancel();
+        }
+      }
       return;
     }
     if (state() == TaskState::recovering) {
@@ -1064,12 +1098,72 @@ private:
         "Route completed");
       return;
     }
-    auto pose = adjusted.value_or(current_.path[current_.next]);
-    pose.header.stamp = now();
-    goal_pub_->publish(pose);
-    publish_navigation_goal(pose, adjusted.has_value());
+    const bool can_batch = use_through_poses_ && nav_.through_poses_ready() &&
+      !single_pose_fallback_;
+    WaypointBatch batch;
+    if (can_batch) {
+      WaypointBatcher::PoseValidator validator;
+      if (costmap_) {
+        const auto age = now() - rclcpp::Time(costmap_->header.stamp, get_clock()->get_clock_type());
+        const auto max_clock_skew = rclcpp::Duration::from_seconds(-kMaximumFutureClockSkewS);
+        const auto max_costmap_age = rclcpp::Duration::from_seconds(kMaximumCostmapAgeS);
+        if (age >= max_clock_skew && age <= max_costmap_age) {
+          std::optional<geometry_msgs::msg::Transform> map_to_local;
+          if (local_costmap_) {
+            const auto local_age = now() - rclcpp::Time(
+              local_costmap_->header.stamp, get_clock()->get_clock_type());
+            if (local_age >= max_clock_skew && local_age <= max_costmap_age) {
+              try {
+                map_to_local = tf_.lookupTransform(local_costmap_->header.frame_id,
+                    costmap_->header.frame_id, tf2::TimePointZero).transform;
+              } catch (const tf2::TransformException &) {}
+            }
+          }
+          validator = [this, map_to_local](const Pose & candidate) {
+              if (candidate.header.frame_id != costmap_->header.frame_id) {
+                return false;
+              }
+              int cost = WaypointGuard::cost_at(*costmap_, candidate.pose.position);
+              if (map_to_local && local_costmap_) {
+                const auto & q = map_to_local->rotation;
+                const double yaw = std::atan2(2 * (q.w * q.z + q.x * q.y),
+                    1 - 2 * (q.y * q.y + q.z * q.z));
+                auto local = candidate.pose.position;
+                local.x = map_to_local->translation.x +
+                  std::cos(yaw) * candidate.pose.position.x -
+                  std::sin(yaw) * candidate.pose.position.y;
+                local.y = map_to_local->translation.y +
+                  std::sin(yaw) * candidate.pose.position.x +
+                  std::cos(yaw) * candidate.pose.position.y;
+                cost = std::max(cost, WaypointGuard::cost_at(*local_costmap_, local));
+              }
+              return cost < kNav2InscribedCost;
+            };
+        }
+      }
+      batch = waypoint_batcher_.build(position(), current_.path, current_.next, adjusted, validator);
+    } else {
+      batch.start_index = current_.next;
+      batch.first_adjusted = adjusted.has_value();
+      batch.poses.push_back(adjusted.value_or(current_.path[current_.next]));
+    }
+    const auto stamp = now();
+    for (auto & item : batch.poses) {
+      item.header.stamp = stamp;
+    }
+    const bool use_batch = batch.poses.size() > 1;
+    active_batch_size_ = batch.poses.size();
+    stopping_for_coverage_ = false;
+    const auto behavior_tree = use_batch ?
+      (current_.pass > 0 ? gap_through_behavior_tree_ : through_behavior_tree_) :
+      (current_.pass > 0 ? gap_behavior_tree_ : sweep_behavior_tree_);
+    goal_pub_->publish(batch.poses.back());
+    publish_navigation_goal(
+      batch.poses.back(), batch.first_adjusted, behavior_tree, use_batch, active_batch_size_);
     const auto generation = generation_;
-    nav_.send(pose, [this, generation](NavigationExecutor::Status status) {
+    auto on_complete = [this, generation](NavigationExecutor::Status status) {
+        const bool was_stopping_for_coverage = stopping_for_coverage_;
+        stopping_for_coverage_ = false;
         if (!task_ || generation != generation_ || shutting_down_) {
           return;
         }
@@ -1080,14 +1174,26 @@ private:
           persist();
           return;
         }
+        if (was_stopping_for_coverage) {
+          commit_partial_batch_progress();
+          return;
+        }
         if (task_->is_canceling() || state() == TaskState::paused ||
           state() == TaskState::stopping ||
           recovery_ || !checkpoint_error_.empty())
         {
+          if (active_batch_size_ > 1 && status != NavigationExecutor::Status::succeeded) {
+            commit_partial_batch_progress();
+          }
           return;
         }
         on_navigation_result(status);
-      }, current_.pass > 0 ? gap_behavior_tree_ : sweep_behavior_tree_);
+      };
+    if (use_batch) {
+      nav_.send_through_poses(batch.poses, std::move(on_complete), behavior_tree);
+    } else {
+      nav_.send(batch.poses.front(), std::move(on_complete), behavior_tree);
+    }
   }
 
   void run_recovery()
@@ -1134,14 +1240,36 @@ private:
     }
   }
 
+  void commit_partial_batch_progress()
+  {
+    if (active_batch_size_ <= 1 || current_.next >= current_.path.size()) {
+      return;
+    }
+    const auto passed = std::min(nav_.consume_poses_passed(), active_batch_size_);
+    if (passed == 0) {
+      return;
+    }
+    const auto advance = std::min(passed, current_.path.size() - current_.next);
+    current_.completed += advance;
+    current_.next += advance;
+    attempts_ = 0;
+    consecutive_failures_ = 0;
+    persist();
+  }
+
   void on_navigation_result(NavigationExecutor::Status status)
   {
     using Status = NavigationExecutor::Status;
     if (status == Status::succeeded) {
-      ++current_.completed;
-      ++current_.next;
+      const auto advance = current_.next < current_.path.size() ?
+        std::min(std::max<std::size_t>(1, active_batch_size_), current_.path.size() - current_.next) :
+        0u;
+      current_.completed += advance;
+      current_.next += advance;
       attempts_ = 0;
       consecutive_failures_ = 0;
+      single_pose_fallback_ = false;
+      active_batch_size_ = 1;
       persist();
       return;
     }
@@ -1152,6 +1280,16 @@ private:
       case Status::unavailable: last_failure_ = "Nav2 unavailable"; break;
       case Status::canceled: last_failure_ = "goal canceled"; break;
       default: last_failure_ = "navigation failed"; break;
+    }
+    if (active_batch_size_ > 1) {
+      commit_partial_batch_progress();
+      active_batch_size_ = 1;
+      single_pose_fallback_ = true;
+      record_event("BATCH_FALLBACK", CleaningEvent::WARNING,
+        "Falling back to single-waypoint navigation: " + last_failure_);
+      RCLCPP_WARN(get_logger(), "Batch navigation failed (%s); retrying waypoint %zu individually",
+        last_failure_.c_str(), current_.next);
+      return;
     }
     record_event("NAVIGATION_FAILED", CleaningEvent::WARNING, last_failure_);
     RCLCPP_WARN(get_logger(), "waypoint %zu: %s", current_.next, last_failure_.c_str());
@@ -1164,6 +1302,7 @@ private:
       excluded_.push_back(current_.path[current_.next].pose.position);
       ++current_.next;
       attempts_ = 0;
+      single_pose_fallback_ = false;
       persist();
     } else {
       record_event("NAVIGATION_RETRY", CleaningEvent::WARNING, last_failure_);
@@ -1241,7 +1380,11 @@ private:
   const double minimum_gap_distance_budget_m_;
   const std::string sweep_behavior_tree_;
   const std::string gap_behavior_tree_;
+  const std::string through_behavior_tree_;
+  const std::string gap_through_behavior_tree_;
+  const bool use_through_poses_;
   const PlanningRequestBuilder planning_requests_;
+  const WaypointBatcher waypoint_batcher_;
   const WaypointGuard waypoint_guard_;
   tf2_ros::Buffer tf_;
   tf2_ros::TransformListener listener_;
@@ -1289,6 +1432,9 @@ private:
   int attempts_{0};
   int consecutive_failures_{0};
   bool early_replan_attempted_{false};
+  std::size_t active_batch_size_{1};
+  bool single_pose_fallback_{false};
+  bool stopping_for_coverage_{false};
   std::chrono::steady_clock::time_point started_;
   std::chrono::steady_clock::time_point retry_after_;
   std::optional<std::chrono::steady_clock::time_point> nav_missing_since_;

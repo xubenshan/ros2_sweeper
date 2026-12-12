@@ -389,6 +389,52 @@ void improve_strip_order(const LinkCosts & links, std::vector<int> & order)
     order = std::move(improved);
   }
 }
+
+void improve_stop_order(const LinkCosts & links, std::vector<int> & order)
+{
+  const int origin = static_cast<int>(links.size()) - 1;
+  const auto tour_cost = [&links, origin](const std::vector<int> & entries) {
+      int from = origin;
+      double cost = 0.0;
+      for (const int entry : entries) {
+        cost += links[from][entry];
+        from = entry;
+      }
+      return cost;
+    };
+  for (int pass = 0; pass < 24; ++pass) {
+    double lowest = tour_cost(order);
+    auto improved = order;
+    const auto consider = [&](std::vector<int> trial) {
+        const double cost = tour_cost(trial);
+        if (cost + 1e-7 < lowest) {
+          lowest = cost;
+          improved = std::move(trial);
+        }
+      };
+    for (std::size_t i = 0; i < order.size(); ++i) {
+      for (std::size_t j = i + 1; j < order.size(); ++j) {
+        auto trial = order;
+        std::reverse(trial.begin() + i, trial.begin() + j + 1);
+        consider(std::move(trial));
+      }
+      for (std::size_t j = 0; j < order.size(); ++j) {
+        if (j == i) {
+          continue;
+        }
+        auto trial = order;
+        const int value = trial[i];
+        trial.erase(trial.begin() + i);
+        trial.insert(trial.begin() + j, value);
+        consider(std::move(trial));
+      }
+    }
+    if (improved == order) {
+      break;
+    }
+    order = std::move(improved);
+  }
+}
 }  // namespace
 
 double CoveragePlan::score_open_floor_route(
@@ -720,11 +766,166 @@ std::vector<Cell> CoveragePlan::gaps(
   return best;
 }
 
+std::vector<Cell> CoveragePlan::optimize_gap_tour(
+  Cell start, const Mask & missing, const std::vector<Cell> & stops,
+  int desired, double distance_budget, int & coverage_deficit, double & distance) const
+{
+  std::vector<Cell> unique_stops;
+  unique_stops.reserve(stops.size());
+  for (const Cell stop : stops) {
+    if (std::find(unique_stops.begin(), unique_stops.end(), stop) == unique_stops.end()) {
+      unique_stops.push_back(stop);
+    }
+  }
+  const int count = static_cast<int>(unique_stops.size());
+  if (count < 2) {
+    return {};
+  }
+  std::vector<Cell> nodes = unique_stops;
+  nodes.push_back(start);
+  const int origin = count;
+  std::vector<Wavefront> wavefronts;
+  wavefronts.reserve(nodes.size());
+  for (const Cell node : nodes) {
+    wavefronts.emplace_back(grid_, reachable_, node);
+  }
+  LinkCosts links(origin + 1, std::vector<double>(origin, std::numeric_limits<double>::infinity()));
+  for (int i = 0; i <= origin; ++i) {
+    for (int j = 0; j < origin; ++j) {
+      if (i == j) {
+        links[i][j] = 0.0;
+        continue;
+      }
+      auto from = nodes[i];
+      std::vector<Cell> connector;
+      append(connector, from, nodes[j], &wavefronts[i]);
+      if (connector.empty()) {
+        continue;
+      }
+      double length = 0.0;
+      from = nodes[i];
+      for (const Cell point : connector) {
+        length += std::hypot(point.x - from.x, point.y - from.y) * grid_.resolution;
+        from = point;
+      }
+      links[i][j] = length;
+    }
+  }
+  const auto tour_cost = [&links, origin](const std::vector<int> & order) {
+      int from = origin;
+      double cost = 0.0;
+      for (const int idx : order) {
+        cost += links[from][idx];
+        from = idx;
+      }
+      return cost;
+    };
+
+  std::vector<int> greedy_order(count);
+  for (int i = 0; i < count; ++i) {
+    greedy_order[i] = i;
+  }
+  improve_stop_order(links, greedy_order);
+
+  std::vector<int> nn_order;
+  nn_order.reserve(count);
+  std::vector<bool> used(count, false);
+  int current = origin;
+  while (static_cast<int>(nn_order.size()) < count) {
+    int chosen = -1;
+    double best = std::numeric_limits<double>::infinity();
+    for (int j = 0; j < count; ++j) {
+      if (!used[j] && links[current][j] < best) {
+        best = links[current][j];
+        chosen = j;
+      }
+    }
+    if (chosen < 0) {
+      return {};
+    }
+    nn_order.push_back(chosen);
+    used[chosen] = true;
+    current = chosen;
+  }
+  improve_stop_order(links, nn_order);
+  const auto & best_order = tour_cost(nn_order) < tour_cost(greedy_order) ? nn_order : greedy_order;
+
+  const double brush = grid_.cells_for_radius(options_.cleaning_radius);
+  const int radius = static_cast<int>(std::min(std::ceil(brush),
+      static_cast<double>(std::max(grid_.width, grid_.height))));
+  Mask remaining = missing;
+  std::vector<Cell> result;
+  Cell cursor = start;
+  int cursor_node = origin;
+  double traveled = 0.0;
+  int cleaned = 0;
+
+  for (const int idx : best_order) {
+    if (desired > 0 && cleaned >= desired) {
+      break;
+    }
+    const Cell target = unique_stops[idx];
+    bool has_missing = false;
+    for (int dy = -radius; dy <= radius && !has_missing; ++dy) {
+      for (int dx = -radius; dx <= radius; ++dx) {
+        const Cell point{target.x + dx, target.y + dy};
+        if (dx * dx + dy * dy <= brush * brush + 1e-9 && grid_.valid(point) &&
+          remaining[grid_.index(point)])
+        {
+          has_missing = true;
+          break;
+        }
+      }
+    }
+    if (!has_missing) {
+      continue;
+    }
+    Cell from = cursor;
+    std::vector<Cell> connector;
+    append(connector, from, target, &wavefronts[cursor_node]);
+    if (connector.empty()) {
+      continue;
+    }
+    double segment_length = 0.0;
+    Cell step_from = cursor;
+    for (const Cell point : connector) {
+      segment_length += std::hypot(point.x - step_from.x, point.y - step_from.y) * grid_.resolution;
+      step_from = point;
+    }
+    if (distance_budget > 0.0 && traveled + segment_length > distance_budget) {
+      continue;
+    }
+    step_from = cursor;
+    for (const Cell point : connector) {
+      Mask swept(grid_.size(), 0);
+      traveled += trace(step_from, {point}, remaining, swept);
+      result.push_back(point);
+      step_from = point;
+      for (int i = 0; i < grid_.size(); ++i) {
+        if (swept[i]) {
+          ++cleaned;
+          remaining[i] = 0;
+        }
+      }
+      if (desired > 0 && cleaned >= desired) {
+        break;
+      }
+    }
+    cursor = result.back();
+    cursor_node = idx;
+  }
+  coverage_deficit = std::max(0, desired - cleaned);
+  distance = traveled;
+  return result;
+}
+
 std::vector<Cell> CoveragePlan::gap_route(
   Cell start, Mask missing, const std::vector<Cell> & excluded, const Mask & priority,
   int desired, double distance_budget, double distance_weight, int seed,
   int & coverage_deficit, double & distance) const
 {
+  const Cell initial_start = start;
+  const Mask initial_missing = missing;
   struct Candidate
   {
     Cell cell;
@@ -741,6 +942,7 @@ std::vector<Cell> CoveragePlan::gap_route(
       return distance_weight == 1.0 ? length : std::pow(length, distance_weight);
     };
   std::vector<Cell> result;
+  std::vector<Cell> stops;
   double traveled = 0.0;
   int cleaned = 0;
   std::mt19937 generator(seed);
@@ -829,6 +1031,7 @@ std::vector<Cell> CoveragePlan::gap_route(
       break;
     }
     start = best_path.back();
+    stops.push_back(start);
     traveled += best_length;
     result.insert(result.end(), best_path.begin(), best_path.end());
     for (int i = 0; i < grid_.size(); ++i) {
@@ -838,6 +1041,19 @@ std::vector<Cell> CoveragePlan::gap_route(
   }
   coverage_deficit = std::max(0, desired - cleaned);
   distance = traveled;
+  if (stops.size() >= 2 && (priority.empty() || desired > 0)) {
+    int opt_deficit = coverage_deficit;
+    double opt_distance = distance;
+    auto optimized = optimize_gap_tour(
+      initial_start, initial_missing, stops, desired, distance_budget, opt_deficit, opt_distance);
+    if (!optimized.empty() &&
+      std::tie(opt_deficit, opt_distance) < std::tie(coverage_deficit, distance))
+    {
+      coverage_deficit = opt_deficit;
+      distance = opt_distance;
+      return optimized;
+    }
+  }
   return result;
 }
 }  // namespace robot_coverage_planner

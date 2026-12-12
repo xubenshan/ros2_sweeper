@@ -376,3 +376,38 @@ TEST(BaselineCoveragePlan, UsesSameTaskFloorAsOptimizedPlanner)
   const BaselineCoveragePlan baseline(grid, options, start);
   EXPECT_EQ(baseline.target_floor({}), optimized.target_floor({}));
 }
+
+TEST(CoveragePlan, GapTourOptimizationAvoidsCrossRoomBacktracking)
+{
+  GridMap grid{30, 12, 0.1, 0.0, 0.0, 0.0, std::vector<int8_t>(360, 0)};
+  PlanOptions options;
+  options.robot_radius = 0.0;
+  options.safety_margin = 0.0;
+  options.cleaning_radius = 0.10;
+  const Cell start{2, 6};
+  const CoveragePlan plan(grid, options, start);
+  auto covered = plan.target_floor({});
+  // Three pockets along a line: small near pocket, huge far pocket, medium middle pocket.
+  // Pure gain/distance greediness can jump to the far pocket first and backtrack;
+  // 2-opt tour ordering visits them monotonically along the corridor.
+  covered[grid.index({6, 6})] = 0;
+  for (int dx = -1; dx <= 1; ++dx) {
+    covered[grid.index({16 + dx, 6})] = 0;
+  }
+  for (int dy = -1; dy <= 1; ++dy) {
+    for (int dx = -1; dx <= 1; ++dx) {
+      covered[grid.index({26 + dx, 6 + dy})] = 0;
+    }
+  }
+  const auto route = plan.gaps(start, {}, covered, {}, {}, {}, 1.0);
+  ASSERT_FALSE(route.empty());
+  double length = 0.0;
+  Cell from = start;
+  for (const auto point : route) {
+    EXPECT_TRUE(grid.straight(plan.reachable(), from, point));
+    length += std::hypot(point.x - from.x, point.y - from.y) * grid.resolution;
+    from = point;
+  }
+  // Optimal one-way sweep from x=2 to x=26 is ~2.4 m; backtracking would exceed 3.5 m.
+  EXPECT_LT(length, 2.8);
+}

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "robot_cleaning_manager/navigation_executor.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -15,6 +16,7 @@ constexpr auto kLifecycleResponseLifetime = std::chrono::seconds(3);
 constexpr auto kLifecycleActiveFreshness = std::chrono::seconds(2);
 constexpr auto kUnavailableCancelTimeout = std::chrono::seconds(3);
 constexpr auto kCancelAcknowledgmentTimeout = std::chrono::seconds(8);
+constexpr std::size_t kMaximumBatchTimeoutMultiplier = 4;
 }
 
 bool NavigationProgress::observe(double remaining, const geometry_msgs::msg::PoseStamped & pose)
@@ -44,6 +46,7 @@ bool NavigationProgress::observe(double remaining, const geometry_msgs::msg::Pos
 
 NavigationExecutor::NavigationExecutor(rclcpp::Node & node)
 : client_(rclcpp_action::create_client<Action>(&node, "navigate_to_pose")),
+  through_client_(rclcpp_action::create_client<ThroughAction>(&node, "navigate_through_poses")),
   lifecycle_(node.create_client<GetState>("bt_navigator/get_state")),
   logger_(node.get_logger())
 {
@@ -53,6 +56,11 @@ bool NavigationExecutor::ready() const
 {
   return client_->action_server_is_ready() &&
     Clock::now() - last_active_ < kLifecycleActiveFreshness;
+}
+
+bool NavigationExecutor::through_poses_ready() const
+{
+  return ready() && through_client_->action_server_is_ready();
 }
 
 void NavigationExecutor::send(
@@ -65,6 +73,9 @@ void NavigationExecutor::send(
   }
   const auto sequence = ++sequence_;
   busy_ = true;
+  active_through_ = false;
+  batch_size_ = 1;
+  poses_passed_ = 0;
   cancel_requested_ = false;
   cancel_status_ = Status::canceled;
   completion_ = std::move(completion);
@@ -114,6 +125,7 @@ void NavigationExecutor::send(
       } else if (result.code == rclcpp_action::ResultCode::SUCCEEDED &&
         result.result && result.result->error_code == Action::Result::NONE)
       {
+        poses_passed_ = 1;
         finish(Status::succeeded);
       } else {
         finish(Status::failed);
@@ -122,8 +134,110 @@ void NavigationExecutor::send(
   client_->async_send_goal(request, options);
 }
 
+void NavigationExecutor::send_through_poses(
+  const std::vector<geometry_msgs::msg::PoseStamped> & poses, Completion completion,
+  const std::string & behavior_tree)
+{
+  if (poses.empty()) {
+    completion(Status::rejected);
+    return;
+  }
+  if (poses.size() == 1) {
+    send(poses.front(), std::move(completion), behavior_tree);
+    return;
+  }
+  if (busy_ || !through_poses_ready()) {
+    completion(Status::unavailable);
+    return;
+  }
+  const auto sequence = ++sequence_;
+  busy_ = true;
+  active_through_ = true;
+  batch_size_ = poses.size();
+  poses_passed_ = 0;
+  cancel_requested_ = false;
+  cancel_status_ = Status::canceled;
+  completion_ = std::move(completion);
+  sent_at_ = last_progress_ = Clock::now();
+  progress_ = NavigationProgress{};
+  ThroughAction::Goal request;
+  request.poses = poses;
+  request.behavior_tree = behavior_tree;
+  const auto & first = poses.front().pose.position;
+  const auto & last = poses.back().pose.position;
+  RCLCPP_INFO(
+    logger_, "NavigateThroughPoses batch=%zu first=(%.3f, %.3f) last=(%.3f, %.3f) behavior_tree=%s",
+    poses.size(), first.x, first.y, last.x, last.y,
+    behavior_tree.empty() ? "<default>" : behavior_tree.c_str());
+  rclcpp_action::Client<ThroughAction>::SendGoalOptions options;
+  options.goal_response_callback = [this, sequence](ThroughHandle::SharedPtr handle) {
+      if (sequence != sequence_ || !busy_) {
+        if (handle) {
+          try {
+            through_client_->async_cancel_goal(handle);
+          } catch (const rclcpp_action::exceptions::UnknownGoalHandleError &) {}
+        }
+        return;
+      }
+      if (!handle) {
+        finish(cancel_requested_ ? cancel_status_ : Status::rejected);
+        return;
+      }
+      through_goal_ = std::move(handle);
+      if (cancel_requested_) {
+        request_cancel();
+      }
+    };
+  options.feedback_callback = [this, sequence](
+    ThroughHandle::SharedPtr, const std::shared_ptr<const ThroughAction::Feedback> feedback)
+    {
+      if (sequence != sequence_ || !busy_ || cancel_requested_) {
+        return;
+      }
+      const auto remaining = static_cast<std::size_t>(
+        std::max<std::int16_t>(0, feedback->number_of_poses_remaining));
+      bool advanced = false;
+      if (remaining < batch_size_) {
+        const auto passed = std::min(batch_size_ - remaining, batch_size_);
+        if (passed > poses_passed_) {
+          poses_passed_ = passed;
+          advanced = true;
+        }
+      }
+      if (progress_.observe(feedback->distance_remaining, feedback->current_pose) || advanced) {
+        last_progress_ = Clock::now();
+      }
+    };
+  options.result_callback = [this, sequence](const ThroughHandle::WrappedResult & result) {
+      if (sequence != sequence_ || !busy_) {
+        return;
+      }
+      if (cancel_requested_) {
+        finish(cancel_status_);
+      } else if (result.code == rclcpp_action::ResultCode::SUCCEEDED &&
+        result.result && result.result->error_code == ThroughAction::Result::NONE)
+      {
+        poses_passed_ = batch_size_;
+        finish(Status::succeeded);
+      } else {
+        finish(Status::failed);
+      }
+    };
+  through_client_->async_send_goal(request, options);
+}
+
 void NavigationExecutor::request_cancel()
 {
+  if (active_through_) {
+    if (through_goal_) {
+      try {
+        through_client_->async_cancel_goal(through_goal_);
+      } catch (const rclcpp_action::exceptions::UnknownGoalHandleError &) {
+        // The result can already be queued on the executor.
+      }
+    }
+    return;
+  }
   if (goal_) {
     try {
       client_->async_cancel_goal(goal_);
@@ -172,10 +286,13 @@ void NavigationExecutor::poll(
     }
     return;
   }
-  if (now - sent_at_ >= timeout) {
+  const auto batch_multiplier = active_through_ ?
+    std::min(std::max<std::size_t>(1, batch_size_), kMaximumBatchTimeoutMultiplier) : 1;
+  const auto effective_timeout = timeout * batch_multiplier;
+  if (now - sent_at_ >= effective_timeout) {
     cancel_status_ = Status::timed_out;
     cancel();
-  } else if (goal_ && now - last_progress_ >= progress_timeout) {
+  } else if ((goal_ || through_goal_) && now - last_progress_ >= progress_timeout) {
     cancel_status_ = Status::no_progress;
     cancel();
   }
@@ -185,7 +302,9 @@ void NavigationExecutor::finish(Status status)
 {
   ++sequence_;
   busy_ = false;
+  active_through_ = false;
   goal_.reset();
+  through_goal_.reset();
   auto completion = std::move(completion_);
   completion(status);
 }

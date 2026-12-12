@@ -67,6 +67,8 @@ class Measurements:
         node.create_subscription(String, '/cleaning/state', self.on_state, latched)
         node.create_subscription(GoalStatusArray, '/navigate_to_pose/_action/status',
                                  self.on_goals, latched)
+        node.create_subscription(GoalStatusArray, '/navigate_through_poses/_action/status',
+                                 self.on_goals, latched)
         if observe_costmaps:
             for scope in ('local', 'global'):
                 node.create_subscription(
@@ -255,8 +257,8 @@ class PoseComparison:
         with (folder / 'navigation-goals.csv').open('w', newline='') as file:
             fields = ('stamp_ns', 'sequence', 'task_id', 'stage', 'pass',
                       'index', 'attempt', 'adjusted', 'x', 'y',
-                      'behavior_tree')
-            writer = csv.DictWriter(file, fieldnames=fields)
+                      'mode', 'batch_size', 'behavior_tree')
+            writer = csv.DictWriter(file, fieldnames=fields, extrasaction='ignore')
             writer.writeheader()
             writer.writerows(self.navigation_goals)
         with (folder / 'nav2-global-plan-poses.csv').open('w', newline='') as file:
@@ -462,6 +464,8 @@ def run(scenario, args, folder, domain):
     if args.direct_sweep_navigation is not None:
         launch_args += [
             f'direct_sweep_navigation:={str(args.direct_sweep_navigation).lower()}']
+    if args.through_poses is not None:
+        launch_args += [f'use_through_poses:={str(args.through_poses).lower()}']
     whole_map = scenario == 'living_room' or args.whole_map
     report = {'scenario': scenario, 'domain': domain, 'command': launch_args,
               'coverage_algorithm': args.coverage_algorithm,
@@ -774,6 +778,9 @@ def main():
     parser.add_argument('--direct-sweep-navigation', action=argparse.BooleanOptionalAction,
                         default=None,
                         help='Prefer collision-checked straight connectors with NavFn fallback')
+    parser.add_argument('--through-poses', action=argparse.BooleanOptionalAction,
+                        default=None,
+                        help='Batch contiguous waypoints through Nav2 NavigateThroughPoses')
     parser.add_argument('--precise-gap-navigation', action='store_true')
     parser.add_argument('--finish-main-before-gap', action='store_true')
     parser.add_argument('--gap-progress-timeout', type=int, default=35)

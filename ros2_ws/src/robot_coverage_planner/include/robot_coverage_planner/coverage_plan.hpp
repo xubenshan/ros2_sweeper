@@ -68,6 +68,9 @@ private:
     Cell start, Mask missing, const std::vector<Cell> & excluded, const Mask & priority,
     int desired, double distance_budget, double distance_weight, int seed,
     int & coverage_deficit, double & distance) const;
+  std::vector<Cell> optimize_gap_tour(
+    Cell start, const Mask & missing, const std::vector<Cell> & stops,
+    int desired, double distance_budget, int & coverage_deficit, double & distance) const;
   const GridMap & grid_;
   PlanOptions options_;
   Mask reachable_;

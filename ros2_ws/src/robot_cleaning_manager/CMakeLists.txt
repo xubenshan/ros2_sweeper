@@ -13,6 +13,7 @@ add_library(task_execution
   src/checkpoint_store.cpp
   src/task_state.cpp
   src/planning_request.cpp
+  src/waypoint_batcher.cpp
   src/waypoint_guard.cpp)
 target_compile_features(task_execution PUBLIC cxx_std_17)
 target_include_directories(task_execution PUBLIC include)
@@ -49,6 +50,8 @@ if(BUILD_TESTING)
   ament_add_gtest(pause_ownership_test test/pause_ownership_test.cpp)
   target_link_libraries(pause_ownership_test task_execution)
   target_link_libraries(planning_request_test task_execution)
+  ament_add_gtest(waypoint_batcher_test test/waypoint_batcher_test.cpp)
+  target_link_libraries(waypoint_batcher_test task_execution)
   ament_add_gtest(waypoint_guard_test test/waypoint_guard_test.cpp)
   target_link_libraries(waypoint_guard_test task_execution)
 endif()
