@@ -11,9 +11,7 @@ import tempfile
 import time
 
 from action_msgs.msg import GoalStatus
-from ament_index_python.packages import get_package_prefix
 from geometry_msgs.msg import Twist
-from lifecycle_msgs.srv import GetState
 from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import Odometry
 import rclpy
@@ -26,6 +24,7 @@ from std_srvs.srv import Trigger
 
 from generate_sweeper_scenarios import generate
 from run_cleaning_benchmark import ROOT, stop, stop_gazebo_partition
+from verification_manager import start_manager, wait_for_action
 from verify_navigation import wait
 
 
@@ -48,15 +47,8 @@ def verify(node, checkpoints, report):
     teleop = node.create_publisher(Twist, '/cmd_vel_teleop', 10)
     nav = ActionClient(node, NavigateToPose, '/navigate_to_pose')
     task = ActionClient(node, CleanTask, '/cleaning/task')
-    lifecycle = node.create_client(GetState, '/bt_navigator/get_state')
+    lifecycle = node.create_client(Trigger, '/lifecycle_manager_navigation/is_active')
     pause = node.create_client(Trigger, '/cleaning/pause')
-
-    def ready():
-        if not lifecycle.service_is_ready():
-            return False
-        reply = lifecycle.call_async(GetState.Request())
-        wait(node, reply.done, 8, 'Nav2 lifecycle reply')
-        return reply.result().current_state.id == 3
 
     def set_source(name, expected):
         control.publish(String(data=name))
@@ -65,16 +57,6 @@ def verify(node, checkpoints, report):
     def result_of(future, timeout, label):
         wait(node, future.done, timeout, label)
         return future.result()
-
-    def start_manager():
-        nonlocal manager
-        package = 'robot_cleaning_manager'
-        binary = Path(get_package_prefix(package)) / 'lib' / package / 'cleaning_task_manager_node'
-        manager = subprocess.Popen([
-            str(binary), '--ros-args', '-p', 'use_sim_time:=true',
-            '-p', 'use_coverage_planner:=true', '-p', f'checkpoint_dir:={checkpoints}',
-        ], start_new_session=True, stdout=sys.stderr)
-        wait(node, task.server_is_ready, 25, 'cleaning task server')
 
     def send_cleaning(restore=False):
         feedback.clear()
@@ -89,8 +71,7 @@ def verify(node, checkpoints, report):
         return {i for i, value in enumerate(msg.covered.data) if value == 100}
 
     wait(node, lambda: 'odom' in state and edge_enable.get_subscription_count(), 85, 'Gazebo and edge node')
-    wait(node, ready, 80, 'active Nav2')
-    wait(node, nav.server_is_ready, 10, 'Nav2 action')
+    wait_for_action(node, nav, lifecycle, Trigger.Request(), 80, 'active Nav2 and navigation action')
     assert {item.node_name for item in node.get_publishers_info_by_topic('/cmd_vel')} == {'cmd_vel_arbiter'}
     report['cmd_vel_publisher'] = 'cmd_vel_arbiter'
     set_source('nav', 'nav')
@@ -132,7 +113,7 @@ def verify(node, checkpoints, report):
     report['teleop_watchdog_stopped'] = True
 
     try:
-        start_manager()
+        manager = start_manager(node, task, checkpoints, use_coverage_planner=True)
         send_cleaning()
         wait(node, lambda: feedback and feedback[-1].completed_waypoints >= 2 and
              samples and len(covered(samples[-1])) >= 30, 100, 'covered grid and two waypoints')
@@ -150,9 +131,10 @@ def verify(node, checkpoints, report):
                 stream.readline()
             saved = {i for i, value in enumerate(stream.read(int(stream.readline()))) if value == 100}
         assert len(saved) >= 30
+        manager = start_manager(node, task, checkpoints, use_coverage_planner=True)
+        # Ignore any old samples delivered while discovering the new manager.
         initial_stamp = samples[-1].covered.header.stamp
         samples.clear()
-        start_manager()
         restored = send_cleaning(True)
         wait(node, lambda: any(sample.covered.header.stamp != initial_stamp and
                               saved == covered(sample) for sample in samples),
@@ -174,6 +156,8 @@ def verify(node, checkpoints, report):
 def main():
     output = Path(sys.argv[1]).resolve()
     generate(output, 'multi_room')
+    os.environ.setdefault('ROS_DOMAIN_ID', '53')
+    os.environ['ROS_AUTOMATIC_DISCOVERY_RANGE'] = 'LOCALHOST'
     partition = f'sweeper_handoff_{os.getpid()}'
     os.environ['GZ_PARTITION'] = partition
     rclpy.init()
@@ -184,7 +168,8 @@ def main():
     ).open('w') as log:
         launch = subprocess.Popen([
             str(ROOT / 'scripts/run_sweeper.sh'), 'implementation:=cpp', 'task_manager:=false',
-            'edge_controller:=true', 'gui:=false', 'enable_tof:=false', 'x:=-1.02', 'y:=-0.71',
+            'benchmark_nav:=true', 'edge_controller:=true', 'gui:=false', 'enable_tof:=false',
+            'x:=-1.02', 'y:=-0.71',
             f'world:={output / "scene.world"}', f'map:={output / "map.yaml"}',
         ], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         try:

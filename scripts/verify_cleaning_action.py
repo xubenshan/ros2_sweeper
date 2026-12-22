@@ -2,20 +2,18 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the cleaning lifecycle against a running Gazebo/Nav2 launch."""
 import json
-import os
 from pathlib import Path
-import signal
-import subprocess
 import tempfile
 import time
 
 import rclpy
 from action_msgs.msg import GoalStatus
-from ament_index_python.packages import get_package_prefix, get_package_share_path
 from rclpy.action import ActionClient
 from robot_cleaning_interfaces.action import CleanTask
 from std_srvs.srv import Trigger
 
+from run_cleaning_benchmark import stop
+from verification_manager import start_manager
 from verify_navigation import wait
 
 
@@ -28,29 +26,7 @@ def main():
     feedback = []
     manager = None
 
-    def stop_manager():
-        nonlocal manager
-        if manager is not None and manager.poll() is None:
-            manager.send_signal(signal.SIGINT)
-            try:
-                manager.wait(timeout=8)
-            except subprocess.TimeoutExpired:
-                manager.kill()
-                manager.wait()
-        manager = None
-
-    def start_manager(directory):
-        nonlocal manager
-        package = 'robot_cleaning_manager'
-        prefix = Path(get_package_prefix(package))
-        config = get_package_share_path(package) / 'config' / 'routes.yaml'
-        manager = subprocess.Popen(
-            [str(prefix / 'lib' / package / 'cleaning_task_manager_node'),
-             '--ros-args', '--params-file', str(config), '-p', 'use_sim_time:=true',
-             '-p', f'checkpoint_dir:={directory}'], env=os.environ)
-
     def task(task_id, regions, from_checkpoint=False):
-        wait(node, action.server_is_ready, 30, 'cleaning action')
         request = CleanTask.Goal()
         request.task_id = task_id
         request.mode = CleanTask.Goal.REGIONS
@@ -82,7 +58,7 @@ def main():
 
     try:
         with tempfile.TemporaryDirectory(prefix='sweeper-action-') as directory:
-            start_manager(directory)
+            manager = start_manager(node, action, directory, use_coverage_planner=False)
             _, result = task('full-route', ['north_west'])
             wait(node, result.done, 165, 'successful cleaning route')
             done = result.result()
@@ -99,9 +75,9 @@ def main():
             completed = feedback[-1].completed_waypoints
             assert (Path(directory) / 'restart-route.checkpoint').exists()
             assert not old_result.done()
-            stop_manager()
+            stop(manager)
             wait(node, lambda: not action.server_is_ready(), 15, 'old server exit')
-            start_manager(directory)
+            manager = start_manager(node, action, directory, use_coverage_planner=False)
             goal, restored = task('restart-route', ['north_east', 'north_west'], True)
             wait(node, lambda: progressed('RUNNING', completed), 45, 'checkpoint restore')
             wait(node, lambda: progressed('RUNNING', completed + 1), 85,
@@ -117,7 +93,7 @@ def main():
                               'pause_resume': True, 'checkpoint_restored_at': completed,
                               'completed_after_restart': after_restart, 'cancel_status': restored.result().status}, indent=2))
     finally:
-        stop_manager()
+        stop(manager)
         node.destroy_node()
         rclpy.shutdown()
 

@@ -229,6 +229,27 @@ python3 scripts/run_cleaning_benchmark.py \
 
 内置场景支持：`living_room`（正式客厅）、`multi_room`（双房间，可加 `--exercise-pause` 验证暂停恢复）、`islands`（障碍岛）、`narrow`（窄通道）、`dynamic`（动态障碍，移除 `--whole-map` 执行分区任务）。
 
+### 5. Gazebo 断点续扫验证
+
+在仓库根目录执行。固定路线测试需要两个终端，脚本会自行启动并重启任务管理器，因此启动仿真时要设置 `task_manager:=false`。
+
+```bash
+# 终端 1
+ROS_DOMAIN_ID=71 scripts/run_sweeper.sh implementation:=cpp task_manager:=false \
+  benchmark_nav:=true gui:=false rviz:=false
+
+# 终端 2，等待 Nav2 激活后执行
+source install/setup.bash
+ROS_DOMAIN_ID=71 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST python3 scripts/verify_cleaning_action.py
+```
+
+控制权切换测试自行启动双房间仿真，依次验证导航、沿墙、遥控、看门狗停车和重启后的覆盖网格。日志及 `result.json` 写入指定目录。
+
+```bash
+source install/setup.bash
+ROS_DOMAIN_ID=82 python3 scripts/verify_gazebo_handoff.py log/gazebo-handoff
+```
+
 ## 详细技术文档
 
 - [Coverage Planner 与 Nav2 系统调用边界](docs/coverage-nav2-architecture.md)
