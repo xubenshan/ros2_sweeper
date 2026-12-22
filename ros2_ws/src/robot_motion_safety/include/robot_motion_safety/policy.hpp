@@ -11,9 +11,12 @@ namespace robot_motion_safety
 enum class Source {none, nav, edge, recovery, teleop};
 
 inline Source authorized(
-  const std::string & state, Source requested, bool heartbeat, bool estop, bool contact)
+  const std::string & state, Source requested, bool heartbeat, bool estop, bool contact,
+  bool motion_enabled)
 {
-  if (estop || state == "STOPPING" || state == "CANCELING") {
+  if (estop || state == "STOPPING" || state == "CANCELING" ||
+    (!motion_enabled && (state == "RUNNING" || state == "RECOVERING")))
+  {
     return Source::none;
   }
   if (heartbeat && state == "RECOVERING") {
@@ -25,7 +28,9 @@ inline Source authorized(
   if (requested == Source::teleop || requested == Source::edge) {
     return requested;
   }
-  if ((requested == Source::nav && state != "PAUSED") || (heartbeat && state == "RUNNING")) {
+  if ((requested == Source::nav && state != "PAUSED" &&
+    state != "RUNNING" && state != "RECOVERING") || (heartbeat && state == "RUNNING"))
+  {
     return Source::nav;
   }
   return Source::none;

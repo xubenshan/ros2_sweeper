@@ -11,7 +11,6 @@ namespace
 {
 constexpr double kMeaningfulRemainingDistanceM = 0.08;
 constexpr double kMeaningfulPoseMovementM = 0.12;
-constexpr auto kLifecyclePollPeriod = std::chrono::milliseconds(500);
 constexpr auto kLifecycleResponseLifetime = std::chrono::seconds(3);
 constexpr auto kLifecycleActiveFreshness = std::chrono::seconds(2);
 constexpr auto kUnavailableCancelTimeout = std::chrono::seconds(3);
@@ -44,18 +43,21 @@ bool NavigationProgress::observe(double remaining, const geometry_msgs::msg::Pos
   return closer || moved;
 }
 
-NavigationExecutor::NavigationExecutor(rclcpp::Node & node)
+NavigationExecutor::NavigationExecutor(rclcpp::Node & node, std::function<void()> on_motion_change)
 : client_(rclcpp_action::create_client<Action>(&node, "navigate_to_pose")),
   through_client_(rclcpp_action::create_client<ThroughAction>(&node, "navigate_through_poses")),
   lifecycle_(node.create_client<GetState>("bt_navigator/get_state")),
-  logger_(node.get_logger())
+  logger_(node.get_logger()),
+  on_motion_change_(std::move(on_motion_change))
 {
 }
 
 bool NavigationExecutor::ready() const
 {
-  return client_->action_server_is_ready() &&
-    Clock::now() - last_active_ < kLifecycleActiveFreshness;
+  return last_active_ != Clock::time_point{} &&
+    Clock::now() - last_active_ < kLifecycleActiveFreshness &&
+    client_->action_server_is_ready() &&
+    (!active_through_ || through_client_->action_server_is_ready());
 }
 
 bool NavigationExecutor::through_poses_ready() const
@@ -105,6 +107,8 @@ void NavigationExecutor::send(
       goal_ = std::move(handle);
       if (cancel_requested_) {
         request_cancel();
+      } else {
+        on_motion_change_();
       }
     };
   options.feedback_callback = [this, sequence](
@@ -186,6 +190,8 @@ void NavigationExecutor::send_through_poses(
       through_goal_ = std::move(handle);
       if (cancel_requested_) {
         request_cancel();
+      } else {
+        on_motion_change_();
       }
     };
   options.feedback_callback = [this, sequence](
@@ -254,6 +260,7 @@ void NavigationExecutor::cancel()
   }
   cancel_requested_ = true;
   cancel_at_ = Clock::now();
+  on_motion_change_();
   request_cancel();
 }
 
@@ -261,18 +268,26 @@ void NavigationExecutor::poll(
   std::chrono::seconds timeout, std::chrono::seconds progress_timeout)
 {
   const auto now = Clock::now();
-  if (now - last_check_ >= kLifecyclePollPeriod) {
-    last_check_ = now;
-    lifecycle_->prune_requests_older_than(std::chrono::system_clock::now() -
-      kLifecycleResponseLifetime);
-    if (lifecycle_->service_is_ready()) {
-      lifecycle_->async_send_request(std::make_shared<GetState::Request>(),
-        [this](rclcpp::Client<GetState>::SharedFuture result) {
-          last_active_ = result.get()->current_state.id ==
-            lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE ? Clock::now() : Clock::time_point{};
-        });
-    }
+  // Poll on each 100 ms manager tick. A late ACTIVE reply must never supersede
+  // a newer INACTIVE reply or extend the lifetime of an old observation.
+  lifecycle_->prune_requests_older_than(std::chrono::system_clock::now() -
+    kLifecycleResponseLifetime);
+  if (lifecycle_->service_is_ready()) {
+    lifecycle_->async_send_request(std::make_shared<GetState::Request>(),
+      [this, now](rclcpp::Client<GetState>::SharedFuture result) {
+        if (now <= last_lifecycle_request_processed_) {
+          return;
+        }
+        last_lifecycle_request_processed_ = now;
+        last_active_ = result.get()->current_state.id ==
+          lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE ? now : Clock::time_point{};
+        on_motion_change_();
+      });
+  } else {
+    last_lifecycle_request_processed_ = now;
+    last_active_ = {};
   }
+  on_motion_change_();
   if (!busy_) {
     return;
   }
@@ -305,6 +320,7 @@ void NavigationExecutor::finish(Status status)
   active_through_ = false;
   goal_.reset();
   through_goal_.reset();
+  on_motion_change_();
   auto completion = std::move(completion_);
   completion(status);
 }

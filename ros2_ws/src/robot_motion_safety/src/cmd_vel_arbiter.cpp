@@ -60,6 +60,18 @@ public:
       "cleaning/heartbeat", 10, [this](std_msgs::msg::Empty::ConstSharedPtr) {
         heartbeat_ = Clock::now();
       });
+    motion_sub_ = create_subscription<std_msgs::msg::Bool>(
+      "cleaning/motion_enabled", latched, [this](std_msgs::msg::Bool::ConstSharedPtr msg) {
+        if (motion_enabled_ == msg->data) {
+          return;
+        }
+        motion_enabled_ = msg->data;
+        // Commands received before or during a hold cannot drive after reactivation.
+        clear_inputs();
+        if (!motion_enabled_) {
+          output_->publish(Twist{});
+        }
+      });
     control_sub_ = create_subscription<std_msgs::msg::String>(
       "motion/control", 10, [this](std_msgs::msg::String::ConstSharedPtr msg) {
         if (msg->data == "teleop") {
@@ -122,7 +134,7 @@ private:
       contact_ = contact;
     }
     const bool alive = now - heartbeat_ < 400ms;
-    const auto source = authorized(state_, manual_, alive, estop_, left || right);
+    const auto source = authorized(state_, manual_, alive, estop_, left || right, motion_enabled_);
     if (source != source_) {
       source_ = source;
       clear_inputs();
@@ -157,6 +169,7 @@ private:
   Source source_{Source::none};
   Source manual_{Source::none};
   bool estop_{false};
+  bool motion_enabled_{false};
   std::string state_;
   std::string contact_;
   rclcpp::Publisher<Twist>::SharedPtr output_;
@@ -167,6 +180,7 @@ private:
   std::array<rclcpp::Subscription<Contacts>::SharedPtr, 2> bumpers_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr state_sub_;
   rclcpp::Subscription<std_msgs::msg::Empty>::SharedPtr heartbeat_sub_;
+  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr motion_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr control_sub_;
   rclcpp::Service<SetBool>::SharedPtr estop_service_;
   rclcpp::TimerBase::SharedPtr timer_;

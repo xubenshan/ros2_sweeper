@@ -92,7 +92,7 @@ class CleaningTaskManager : public rclcpp::Node
 {
 public:
   CleaningTaskManager()
-  : Node("cleaning_task_manager"), nav_(*this),
+  : Node("cleaning_task_manager"), nav_(*this, [this] {update_motion_permission();}),
     checkpoints_(declare_parameter<std::string>(
         "checkpoint_dir", std::string(std::getenv("HOME") ? std::getenv("HOME") : ".") +
         "/.ros/sweeper_checkpoints")),
@@ -175,6 +175,7 @@ public:
 
     const auto latched = rclcpp::QoS(1).transient_local();
     heartbeat_ = create_publisher<std_msgs::msg::Empty>("cleaning/heartbeat", 10);
+    motion_pub_ = create_publisher<std_msgs::msg::Bool>("cleaning/motion_enabled", latched);
     active_pub_ = create_publisher<std_msgs::msg::Bool>("cleaning/active", latched);
     recovery_cmd_ = create_publisher<geometry_msgs::msg::Twist>("cmd_vel_recovery", 10);
     contact_sub_ = create_subscription<std_msgs::msg::String>(
@@ -548,8 +549,26 @@ private:
     navigation_goal_pub_->publish(message);
   }
 
+  // A running task may still be waiting for goal acceptance, cancellation or
+  // Nav2 reactivation. Only an accepted goal or an active recovery can drive.
+  void update_motion_permission()
+  {
+    const bool driving = state() == TaskState::running && nav_.has_active_goal();
+    const bool recovering = state() == TaskState::recovering && recovery_start_ && !nav_.busy();
+    const bool enabled = (driving || recovering) && !shutting_down_ && !estopped_ &&
+      task_ && !task_->is_canceling() && nav_.ready();
+    if (motion_enabled_ == enabled) {
+      return;
+    }
+    motion_enabled_ = enabled;
+    std_msgs::msg::Bool msg;
+    msg.data = enabled;
+    motion_pub_->publish(msg);
+  }
+
   void publish_state()
   {
+    update_motion_permission();
     std_msgs::msg::String msg;
     msg.data = task_state_name(state());
     state_pub_->publish(msg);
@@ -1282,6 +1301,7 @@ private:
   {
     if (!recovery_start_) {
       recovery_start_ = std::chrono::steady_clock::now();
+      update_motion_permission();
     }
     const auto elapsed = std::chrono::steady_clock::now() - *recovery_start_;
     if (!RecoveryExecutor::done(elapsed)) {
@@ -1319,6 +1339,7 @@ private:
       recovery_cmd_->publish(geometry_msgs::msg::Twist{});
       recovery_.reset();
       recovery_start_.reset();
+      update_motion_permission();
     }
   }
 
@@ -1505,6 +1526,8 @@ private:
   std::optional<RecoveryExecutor> recovery_;
   std::optional<std::chrono::steady_clock::time_point> recovery_start_;
   rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr heartbeat_;
+  rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr motion_pub_;
+  std::optional<bool> motion_enabled_;
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr active_pub_;
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr recovery_cmd_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr contact_sub_;

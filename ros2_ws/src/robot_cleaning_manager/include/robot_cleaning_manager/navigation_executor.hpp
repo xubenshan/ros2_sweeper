@@ -39,10 +39,11 @@ public:
   };
   using Completion = std::function<void(Status)>;
 
-  explicit NavigationExecutor(rclcpp::Node & node);
+  NavigationExecutor(rclcpp::Node & node, std::function<void()> on_motion_change);
   bool ready() const;
   bool through_poses_ready() const;
   bool busy() const {return busy_;}
+  bool has_active_goal() const {return busy_ && !cancel_requested_ && (goal_ || through_goal_);}
   std::size_t batch_size() const noexcept {return batch_size_;}
   std::size_t poses_passed() const noexcept {return poses_passed_;}
   std::size_t consume_poses_passed() noexcept
@@ -72,7 +73,8 @@ private:
   rclcpp_action::Client<ThroughAction>::SharedPtr through_client_;
   rclcpp::Client<GetState>::SharedPtr lifecycle_;
   rclcpp::Logger logger_;
-  Clock::time_point last_check_;
+  std::function<void()> on_motion_change_;
+  Clock::time_point last_lifecycle_request_processed_;
   Clock::time_point last_active_;
   Handle::SharedPtr goal_;
   ThroughHandle::SharedPtr through_goal_;

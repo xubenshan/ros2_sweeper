@@ -10,7 +10,7 @@ import rclpy
 from ament_index_python.packages import get_package_prefix
 from geometry_msgs.msg import Twist
 from ros_gz_interfaces.msg import Contact, Contacts
-from std_msgs.msg import Empty, String
+from std_msgs.msg import Bool, Empty, String
 from std_srvs.srv import SetBool
 
 from run_cleaning_benchmark import stop
@@ -25,8 +25,9 @@ def main():
     edge = node.create_publisher(Twist, '/cmd_vel_edge', 10)
     reverse = node.create_publisher(Twist, '/cmd_vel_recovery', 10)
     control = node.create_publisher(String, '/motion/control', 10)
-    state = node.create_publisher(String, '/cleaning/state', rclpy.qos.QoSProfile(
-        depth=1, durability=rclpy.qos.DurabilityPolicy.TRANSIENT_LOCAL))
+    latched = rclpy.qos.QoSProfile(depth=1, durability=rclpy.qos.DurabilityPolicy.TRANSIENT_LOCAL)
+    state = node.create_publisher(String, '/cleaning/state', latched)
+    motion = node.create_publisher(Bool, '/cleaning/motion_enabled', latched)
     heartbeat = node.create_publisher(Empty, '/cleaning/heartbeat', 10)
     bumper = node.create_publisher(Contacts, '/bumper_left/contact', 10)
     estop = node.create_client(SetBool, '/motion/estop')
@@ -59,8 +60,11 @@ def main():
         binary = Path(get_package_prefix('robot_motion_safety')) / 'lib/robot_motion_safety/cmd_vel_arbiter'
         process = subprocess.Popen([str(binary)], start_new_session=True)
         wait(node, lambda: estop.service_is_ready() and observed and nav.get_subscription_count()
-             and state.get_subscription_count(), 10, 'arbiter')
+             and state.get_subscription_count() and motion.get_subscription_count(), 10, 'arbiter')
         state.publish(String(data='RUNNING'))
+        drive(nav, .13, .25, beat=True)
+        assert latest_zero(), 'running without motion permission'
+        motion.publish(Bool(data=True))
         drive(nav, .13, .45, beat=True)
         wait(node, lambda: observed[-1][1] > .1, 3, 'navigation authority')
         control.publish(String(data='teleop'))
@@ -101,7 +105,8 @@ def main():
         wait(node, lambda: observed[-1][1] > .10, 3, 'navigation after recovery')
         drive(nav, .13, .65)
         assert latest_zero()
-        print(json.dumps({'source_handoff': True, 'watchdog_wall_s': watchdog,
+        print(json.dumps({'source_handoff': True, 'motion_permission': True,
+                          'watchdog_wall_s': watchdog,
                           'estop_wall_s': estop_latency, 'stale_state_blocked': True,
                           'contact_stop': True,
                           'recovery_pause': True, 'heartbeat_loss': True}, indent=2))
