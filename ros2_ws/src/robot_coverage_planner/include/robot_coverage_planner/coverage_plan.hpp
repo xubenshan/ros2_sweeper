@@ -24,6 +24,10 @@ struct PlanOptions
   double turn_cost{0.20};
   double edge_margin{0.0};
   bool refine_sweep{false};
+  double coverage_completion_margin{0.01};
+
+  void validate_completion_margin() const;
+  int desired_gap_cells(double target_coverage, int target_area, int already_covered) const;
 };
 
 std::vector<SweepCell> decompose(const GridMap & grid, const Mask & reachable);

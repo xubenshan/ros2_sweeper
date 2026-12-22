@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 #include <gtest/gtest.h>
@@ -133,6 +134,55 @@ TEST(CoveragePlan, LiveInscribedCellsBlockSweepWithoutChangingTheTaskFloor)
     EXPECT_TRUE(grid.straight(live.reachable(), from, to));
     from = to;
   }
+}
+
+TEST(CoveragePlan, RejectsInvalidCompletionMargins)
+{
+  const auto grid = empty_grid();
+  const Cell start{3, 3};
+  PlanOptions options;
+  for (const double margin : {-0.001, 0.101, std::numeric_limits<double>::infinity(),
+    std::numeric_limits<double>::quiet_NaN()})
+  {
+    options.coverage_completion_margin = margin;
+    EXPECT_THROW(CoveragePlan(grid, options, start), std::invalid_argument);
+    EXPECT_THROW(BaselineCoveragePlan(grid, options, start), std::invalid_argument);
+  }
+}
+
+TEST(CoveragePlan, CompletionMarginCapsGapTargetAtFullCoverage)
+{
+  PlanOptions options;
+  EXPECT_DOUBLE_EQ(options.coverage_completion_margin, 0.01);
+  EXPECT_EQ(options.desired_gap_cells(0.90, 1000, 890), 20);
+  options.coverage_completion_margin = 0.10;
+  EXPECT_EQ(options.desired_gap_cells(0.95, 1000, 890), 110);
+  EXPECT_EQ(options.desired_gap_cells(0.0, 1000, 890), 0);
+}
+
+TEST(CoveragePlan, BothPlannersApplyCompletionMarginOnlyToTargetedGapRepair)
+{
+  const GridMap grid{10, 10, 0.1, 0, 0, 0, std::vector<int8_t>(100, 0)};
+  const Cell start{5, 5};
+  const Mask floor(grid.size(), 1);
+  Mask covered = floor;
+  // Two isolated cells on opposite sides of the start each require one stop.
+  covered[grid.index({3, 5})] = 0;
+  covered[grid.index({7, 5})] = 0;
+  PlanOptions exact;
+  exact.robot_radius = exact.safety_margin = 0.0;
+  exact.cleaning_radius = 0.04;
+  exact.coverage_completion_margin = 0.0;
+  auto extra = exact;
+  extra.coverage_completion_margin = 0.10;
+  const auto check = [&](const auto & without_margin, const auto & with_margin) {
+      EXPECT_EQ(without_margin.gaps(start, {}, covered, {}, {}, floor, 0.99).size(), 1u);
+      EXPECT_EQ(with_margin.gaps(start, {}, covered, {}, {}, floor, 0.90).size(), 2u);
+      EXPECT_EQ(with_margin.gaps(start, {}, covered, {}, {}, floor, 0.0).size(), 2u);
+      EXPECT_EQ(without_margin.sweep(start, {}), with_margin.sweep(start, {}));
+    };
+  check(CoveragePlan(grid, exact, start), CoveragePlan(grid, extra, start));
+  check(BaselineCoveragePlan(grid, exact, start), BaselineCoveragePlan(grid, extra, start));
 }
 
 TEST(CoveragePlan, GapRouteStopsAfterEnoughNewFloor)

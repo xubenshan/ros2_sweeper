@@ -11,7 +11,6 @@ namespace robot_coverage_planner
 namespace
 {
 constexpr double kSweepTrackingAllowance = 0.025;
-constexpr double kGapCompletionAllowance = 0.01;
 constexpr double kFailureExclusionRadiusM = 0.20;
 constexpr int kMaximumGapGoals = 24;
 }
@@ -291,9 +290,7 @@ std::vector<Cell> BaselineCoveragePlan::gaps(
     missing[i] = missing[i] && !covered[i];
   }
   const int already_covered = target_area - std::count(missing.begin(), missing.end(), 1);
-  const int desired = target_coverage == 0.0 ? 0 : std::max(1,
-    static_cast<int>(std::ceil(std::min(1.0, target_coverage + kGapCompletionAllowance) *
-    target_area)) - already_covered);
+  const int desired = options_.desired_gap_cells(target_coverage, target_area, already_covered);
   int deficit = 0;
   const double active_budget = target_coverage == 0.0 ? 0.0 : distance_budget;
   auto route = gap_route(start, missing, excluded, desired, active_budget, deficit);

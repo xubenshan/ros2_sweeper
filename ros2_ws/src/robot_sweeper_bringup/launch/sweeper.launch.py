@@ -444,8 +444,10 @@ def configure(context):
             regions = value('regions') or str(coverage / 'config' / 'regions.yaml')
             with open(regions, encoding='utf-8') as region_file:
                 coverage_parameters = yaml.safe_load(region_file)['coverage_planner']['ros__parameters']
+            completion_margin = float(value('coverage_completion_margin'))
             planner_overrides = {'use_sim_time': sim_time,
                                  **geometry_parameters['planner'],
+                                 'coverage_completion_margin': completion_margin,
                                  'planning_algorithm': value('coverage_algorithm'),
                                  'target_gap_coverage': value('target_gap_coverage') == 'true',
                                  'gap_use_local_costmap': value('guard_gap_goals') == 'true',
@@ -495,7 +497,7 @@ def configure(context):
                                   'gap_progress_timeout_s': int(value('gap_progress_timeout_s')),
                                   'gap_navigation_retries': int(value('gap_navigation_retries')),
                                   'max_gap_passes': int(value('max_gap_passes')),
-                                  'coverage_completion_margin': float(value('coverage_completion_margin')),
+                                  'coverage_completion_margin': completion_margin,
                                   'target_path_efficiency': float(value('gap_efficiency_target')),
                                   'gap_failure_replan_threshold': int(value('gap_failure_replan_threshold'))}],
                      output='screen'))

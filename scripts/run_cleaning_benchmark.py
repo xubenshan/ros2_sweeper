@@ -445,20 +445,15 @@ def stop_gazebo_partition(partition):
             time.sleep(.5)
 
 
-def run(scenario, args, folder, domain, whole_map, revision):
-    folder.mkdir(parents=True, exist_ok=True)
-    os.environ['ROS_DOMAIN_ID'] = str(domain)
-    partition = f'sweeper_benchmark_{domain}_{os.getpid()}'
-    os.environ['GZ_PARTITION'] = partition
+def build_launch_args(scenario, args, folder, whole_map):
     launch_args = ['implementation:=cpp', 'mode:=localize', 'evaluate:=true',
                    f'gui:={str(args.gui).lower()}', 'rviz:=false',
                    f'coverage_target:={args.target}',
+                   f'coverage_completion_margin:={args.coverage_completion_margin}',
                    f'coverage_algorithm:={args.coverage_algorithm}']
-    fixture_world_name = scenario if scenario == 'dynamic' else 'default'
     if scenario == 'living_room':
         launch_args += ['enable_tof:=true']
     else:
-        generate(folder, scenario, fixture_world_name)
         launch_args += [
             f'world:={folder / "scene.world"}', f'map:={folder / "map.yaml"}',
             f'regions:={folder / "regions.yaml"}', 'x:=-1.08', 'y:=0.25',
@@ -509,6 +504,18 @@ def run(scenario, args, folder, domain, whole_map, revision):
             f'direct_sweep_navigation:={str(args.direct_sweep_navigation).lower()}']
     if args.through_poses is not None:
         launch_args += [f'use_through_poses:={str(args.through_poses).lower()}']
+    return launch_args
+
+
+def run(scenario, args, folder, domain, whole_map, revision):
+    folder.mkdir(parents=True, exist_ok=True)
+    os.environ['ROS_DOMAIN_ID'] = str(domain)
+    partition = f'sweeper_benchmark_{domain}_{os.getpid()}'
+    os.environ['GZ_PARTITION'] = partition
+    fixture_world_name = scenario if scenario == 'dynamic' else 'default'
+    if scenario != 'living_room':
+        generate(folder, scenario, fixture_world_name)
+    launch_args = build_launch_args(scenario, args, folder, whole_map)
     report = {'scenario': scenario, 'domain': domain, 'command': launch_args, **revision,
               'coverage_algorithm': args.coverage_algorithm,
               'task_scope': 'all' if whole_map else 'regions',
@@ -780,6 +787,8 @@ def main():
     parser.add_argument('--startup-retries', type=int, default=1)
     parser.add_argument('--domain', type=int, default=61)
     parser.add_argument('--target', type=float, default=.90)
+    parser.add_argument('--coverage-completion-margin', type=float, default=.01,
+                        help='Extra coverage pursued while gap routes remain (0 to 0.10)')
     parser.add_argument('--coverage-algorithm', choices=('optimized', 'baseline'),
                         default='optimized',
                         help='Select the production planner or the isolated comparison baseline')
@@ -841,6 +850,8 @@ def main():
         parser.error('--refine-sweep requires --open-floor')
     if args.gap_efficiency_target and not (args.open_floor and args.target_gap_coverage):
         parser.error('--gap-efficiency-target requires --open-floor and --target-gap-coverage')
+    if not 0 <= args.coverage_completion_margin <= .10:
+        parser.error('--coverage-completion-margin must be between 0 and 0.10')
     if (args.runs < 1 or not 0 < args.target <= 1 or args.timeout <= 0
         or (args.sweep_safety_margin is not None and
             (not math.isfinite(args.sweep_safety_margin) or args.sweep_safety_margin < 0))

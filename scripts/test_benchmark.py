@@ -29,6 +29,64 @@ def test_scenario_scopes():
     assert scenario_scopes('multi_room', True) == {'multi_room': True}
 
 
+@pytest.mark.parametrize('option,value', [
+    ('--gap-failure-replan-threshold', '-1'),
+    ('--gap-failure-replan-threshold', '1.5'),
+    ('--coverage-completion-margin', '-0.001'),
+    ('--coverage-completion-margin', '0.101'),
+    ('--coverage-completion-margin', 'nan'),
+    ('--coverage-completion-margin', 'inf'),
+    ('--gap-progress-timeout', '0'),
+    ('--gap-retries', '-1'),
+])
+def test_invalid_gap_settings_rejected_before_launch(monkeypatch, tmp_path, option, value):
+    monkeypatch.setattr(sys, 'argv', ['benchmark', '--output', str(tmp_path), option, value])
+    monkeypatch.setattr(benchmark, 'run', lambda *args: pytest.fail('Invalid settings reached run'))
+    with pytest.raises(SystemExit) as status:
+        benchmark.main()
+    assert status.value.code == 2
+
+
+def launch_settings(monkeypatch, tmp_path, *options):
+    settings = {}
+
+    def capture(scenario, args, folder, domain, whole_map, revision):
+        command = benchmark.build_launch_args(scenario, args, folder, whole_map)
+        settings.update(arg.split(':=', 1) for arg in command)
+        return dict(scenario=scenario, task_scope='all', nav_ready=True, success=True)
+
+    monkeypatch.setattr(sys, 'argv', [
+        'benchmark', '--startup-only', '--output', str(tmp_path), *options])
+    monkeypatch.setattr(benchmark, 'run', capture)
+    monkeypatch.setattr(benchmark, 'source_revision', lambda: dict(commit='test', dirty=False))
+    with pytest.raises(SystemExit) as status:
+        benchmark.main()
+    assert status.value.code == 0
+    return settings
+
+
+def test_default_gap_settings_reach_launch(monkeypatch, tmp_path):
+    settings = launch_settings(monkeypatch, tmp_path)
+    assert settings['gap_failure_replan_threshold'] == '2'
+    assert settings['gap_progress_timeout_s'] == '15'
+    assert settings['gap_navigation_retries'] == '0'
+    assert 0 < float(settings['coverage_completion_margin']) <= .10
+    assert float(settings['coverage_target']) == .90
+
+
+@pytest.mark.parametrize('threshold,margin', [(0, 0.), (1, .025), (4, .10)])
+def test_gap_overrides_keep_truth_target_separate(monkeypatch, tmp_path, threshold, margin):
+    settings = launch_settings(
+        monkeypatch, tmp_path, '--target', '.95', '--gap-retries', '3',
+        '--gap-progress-timeout', '7', '--gap-failure-replan-threshold', str(threshold),
+        '--coverage-completion-margin', str(margin))
+    assert settings['gap_failure_replan_threshold'] == str(threshold)
+    assert settings['gap_progress_timeout_s'] == '7'
+    assert settings['gap_navigation_retries'] == '3'
+    assert float(settings['coverage_completion_margin']) == margin
+    assert float(settings['coverage_target']) == .95
+
+
 def test_action_success_can_miss_truth_target():
     # Historical multi_room run from acceptance-2026-11-12/static-3x.
     result = evaluate(task_coverage=.9051428437, ratio=.8931428790)

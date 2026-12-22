@@ -17,11 +17,29 @@ constexpr double kEstimatedGapPenalty = 2.5;
 constexpr double kMissingCellPenalty = 10.0;
 constexpr double kRefinementCellValue = 2.4;
 constexpr double kSweepTrackingAllowance = 0.025;
-constexpr double kGapCompletionAllowance = 0.01;
 constexpr int kMaximumOpenFloorCells = 30000;
 constexpr int kMaximumGapGoals = 24;
 constexpr double kFailedGoalExclusionRadiusM = 0.20;
 constexpr double kMinimumGapGoalTravelM = 0.15;
+}
+
+void PlanOptions::validate_completion_margin() const
+{
+  if (!std::isfinite(coverage_completion_margin) ||
+    coverage_completion_margin < 0.0 || coverage_completion_margin > 0.10)
+  {
+    throw std::invalid_argument("coverage_completion_margin must be finite and in [0, 0.10]");
+  }
+}
+
+int PlanOptions::desired_gap_cells(double target_coverage, int target_area, int already_covered) const
+{
+  // Zero requests all reachable gaps, without a coverage-based stopping point.
+  if (target_coverage == 0.0) {
+    return 0;
+  }
+  const double goal = std::min(1.0, target_coverage + coverage_completion_margin);
+  return std::max(1, static_cast<int>(std::ceil(goal * target_area)) - already_covered);
 }
 
 std::vector<SweepCell> decompose(const GridMap & grid, const Mask & reachable)
@@ -71,6 +89,7 @@ CoveragePlan::CoveragePlan(
   const GridMap & grid, PlanOptions options, Cell start, const Mask & blocked_centers)
 : grid_(grid), options_(options)
 {
+  options_.validate_completion_margin();
   if (!std::isfinite(options.cleaning_radius) || options.cleaning_radius <= 0 ||
     !std::isfinite(options.row_overlap) || options.row_overlap < 0 || options.row_overlap >= 1 ||
     !std::isfinite(options.waypoint_spacing) || options.waypoint_spacing <= 0 ||
@@ -737,8 +756,7 @@ std::vector<Cell> CoveragePlan::gaps(
         deficit, distance);
   }
   const auto already_covered = target_area - std::count(missing.begin(), missing.end(), 1);
-  const int desired = std::max(1, static_cast<int>(std::ceil(
-      std::min(1.0, target_coverage + kGapCompletionAllowance) * target_area) - already_covered));
+  const int desired = options_.desired_gap_cells(target_coverage, target_area, already_covered);
   std::vector<Cell> best;
   int best_deficit = std::numeric_limits<int>::max();
   double best_distance = std::numeric_limits<double>::infinity();

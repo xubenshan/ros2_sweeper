@@ -54,6 +54,9 @@ public:
     options_.safety_margin = declare_parameter("safety_margin", 0.005);
     options_.edge_margin = declare_parameter("edge_margin", 0.0);
     options_.refine_sweep = declare_parameter("refine_sweep", false);
+    options_.coverage_completion_margin = declare_parameter(
+      "coverage_completion_margin", options_.coverage_completion_margin);
+    options_.validate_completion_margin();
     sweep_use_live_costmap_ = declare_parameter("sweep_use_live_costmap", true);
     gap_use_local_costmap_ = declare_parameter("gap_use_local_costmap", false);
     target_gap_coverage_ = declare_parameter("target_gap_coverage", false);
