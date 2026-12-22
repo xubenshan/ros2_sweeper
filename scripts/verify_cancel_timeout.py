@@ -140,6 +140,10 @@ def exercise(case, cleanup):
 
     launch('robot_motion_safety', 'cmd_vel_arbiter',
            '-r', 'motion/nav:=fake_nav', '-r', 'cmd_vel:=test_output')
+    # The task server can become ready before the arbiter. Establish the velocity
+    # path before starting a manager with a one-second navigation deadline.
+    wait(node, lambda: outputs and nav.get_subscription_count() > 0,
+         15, 'arbiter input and output')
     # Shorten only the limit under test, keeping the normal cancel and lifecycle grace periods.
     limits = {'navigation_timeout': ['-p', 'navigation_timeout_s:=1'],
               'no_progress': ['-p', 'progress_timeout_s:=1']}
@@ -152,6 +156,9 @@ def exercise(case, cleanup):
         *limits.get(case, []))
     wait_for_action(node, tasks, events, ListCleaningEvents.Request(limit=1),
                     20, 'task server', manager)
+    interlocks = ('cleaning/state', 'cleaning/motion_enabled', 'cleaning/heartbeat')
+    wait(node, lambda: all(node.count_publishers(t) and node.count_subscribers(t)
+                           for t in interlocks), 15, 'manager and arbiter topics')
     task = result(tasks.send_goal_async(CleanTask.Goal(
         task_id=case, mode=CleanTask.Goal.ALL, target_coverage=.90)))
     assert task.accepted
