@@ -475,6 +475,7 @@ def run(scenario, args, folder, domain, whole_map, revision):
         f'early_gap_replan:={str(not args.finish_main_before_gap).lower()}',
         f'gap_progress_timeout_s:={args.gap_progress_timeout}',
         f'gap_navigation_retries:={args.gap_retries}',
+        f'gap_failure_replan_threshold:={args.gap_failure_replan_threshold}',
         f'max_gap_passes:={args.max_gap_passes}',
     ]
     if args.baseline_nav_params:
@@ -821,8 +822,10 @@ def main():
                         help='Batch contiguous waypoints through Nav2 NavigateThroughPoses')
     parser.add_argument('--precise-gap-navigation', action='store_true')
     parser.add_argument('--finish-main-before-gap', action='store_true')
-    parser.add_argument('--gap-progress-timeout', type=int, default=35)
-    parser.add_argument('--gap-retries', type=int, default=1)
+    parser.add_argument('--gap-progress-timeout', type=int, default=15)
+    parser.add_argument('--gap-retries', type=int, default=0)
+    parser.add_argument('--gap-failure-replan-threshold', type=int, default=2,
+                        help='Replan after this many consecutive abandoned gap goals (0 disables)')
     parser.add_argument('--max-gap-passes', type=int, default=4)
     parser.add_argument('--exercise-pause', action='store_true')
     parser.add_argument('--baseline-nav-params', default='')
@@ -848,7 +851,7 @@ def main():
         or (args.gap_goal_tolerance is not None and
             (not math.isfinite(args.gap_goal_tolerance) or args.gap_goal_tolerance <= 0))
         or not 0 <= args.gap_efficiency_target <= 1 or args.max_gap_passes < 0
-        or args.gap_progress_timeout < 1 or args.gap_retries < 0
+        or args.gap_progress_timeout < 1 or args.gap_retries < 0 or args.gap_failure_replan_threshold < 0
         or args.startup_retries < 0 or args.domain < 0
         or args.domain + len(scenarios) * args.runs * (args.startup_retries + 1) > 232):
         parser.error('Invalid run count, target, timeout or domain range')

@@ -3,13 +3,15 @@ cleaning_task_manager:
     # Task lifecycle and Nav2 supervision (seconds/counts).
     navigation_timeout_s: 90
     progress_timeout_s: 35
-    gap_progress_timeout_s: 35
+    gap_progress_timeout_s: 15
     # Whole-map planning can take ~35-45 s on a loaded software-rendered VM.
     planning_timeout_s: 60
     startup_timeout_s: 60
     nav_unavailable_grace_s: 5
     navigation_retries: 1
-    gap_navigation_retries: 1
+    gap_navigation_retries: 0
+    # Replan after abandoning this many consecutive gap goals. Zero disables it.
+    gap_failure_replan_threshold: 2
     max_gap_passes: 4
 
     # Completion and route-budget policy (ratios/meters).

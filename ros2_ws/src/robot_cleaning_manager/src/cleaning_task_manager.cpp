@@ -78,18 +78,18 @@ public:
         "/.ros/sweeper_checkpoints")),
     timeout_(declare_parameter<int>("navigation_timeout_s", 90)),
     progress_timeout_(declare_parameter<int>("progress_timeout_s", 35)),
-    gap_progress_timeout_(declare_parameter<int>("gap_progress_timeout_s", progress_timeout_.count())),
+    gap_progress_timeout_(declare_parameter<int>("gap_progress_timeout_s", 15)),
     planning_timeout_(declare_parameter<int>("planning_timeout_s", 60)),
     startup_timeout_(declare_parameter<int>("startup_timeout_s", 60)),
     nav_unavailable_grace_(declare_parameter<int>("nav_unavailable_grace_s", 5)),
     retries_(declare_parameter<int>("navigation_retries", 1)),
-    gap_retries_(declare_parameter<int>("gap_navigation_retries", retries_)),
+    gap_retries_(declare_parameter<int>("gap_navigation_retries", 0)),
     use_planner_(declare_parameter("use_coverage_planner", false)),
     defer_blocked_sweep_goals_(declare_parameter("defer_blocked_sweep_goals", false)),
     adjust_blocked_gap_goals_(declare_parameter("adjust_blocked_gap_goals", false)),
     early_gap_replan_(declare_parameter("early_gap_replan", true)),
     max_gap_passes_(declare_parameter<int>("max_gap_passes", 4)),
-    gap_failure_replan_threshold_(declare_parameter<int>("gap_failure_replan_threshold", 0)),
+    gap_failure_replan_threshold_(declare_parameter<int>("gap_failure_replan_threshold", 2)),
     event_log_capacity_(declare_parameter<int>("event_log_capacity", 500)),
     event_log_(static_cast<std::size_t>(std::max(1, event_log_capacity_))),
     cleaning_radius_(declare_parameter("cleaning_radius", std::numeric_limits<double>::quiet_NaN())),
@@ -1162,16 +1162,15 @@ private:
         return;
       }
     }
-    if (use_planner_ && current_.pass > 0 && gap_failure_replan_threshold_ > 0 &&
-      consecutive_failures_ >= gap_failure_replan_threshold_ && current_.next < current_.path.size())
+    // On the last pass there is no replacement route. Keep trying the remaining
+    // goals, which may be reachable even if an earlier part of the route stalled.
+    if (use_planner_ && current_.pass > 0 &&
+      current_.pass < static_cast<std::size_t>(max_gap_passes_) &&
+      gap_failure_replan_threshold_ > 0 && consecutive_failures_ >= gap_failure_replan_threshold_ &&
+      current_.next < current_.path.size())
     {
-      if (current_.pass < static_cast<std::size_t>(std::max(0, max_gap_passes_))) {
-        RCLCPP_WARN(get_logger(), "Replanning gaps after consecutive unreachable goals");
-        request_plan(true);
-      } else {
-        finish_gap_fill(
-          GapStatus::pass_limit, "Gap-fill route stalled after the final replanning attempt");
-      }
+      RCLCPP_WARN(get_logger(), "Replanning gaps after consecutive unreachable goals");
+      request_plan(true);
       return;
     }
     if (use_planner_ && early_gap_replan_ && current_.regions.empty() &&

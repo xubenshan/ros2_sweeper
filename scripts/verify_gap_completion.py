@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Check CleanTask results when a gap plan returns no waypoints."""
+"""Check CleanTask results for empty gap plans and consecutive navigation failures."""
 from copy import deepcopy
 import os
 from pathlib import Path
@@ -75,7 +75,7 @@ def verify(node, directory):
 
     async def navigate(goal):
         outcome = Future()
-        goals.append(outcome)
+        goals.append((goal.request.pose.pose.position.x, outcome))
         if await outcome:
             goal.succeed()
         else:
@@ -92,9 +92,7 @@ def verify(node, directory):
         wait(node, future.done, 8, 'service or action result')
         return future.result()
 
-    def exercise(name, ratio, expected, *, target=.90, retry=False, error=False,
-                 empty_initial=False, paused=False, cancel=False, reachable=False,
-                 stale_progress=False):
+    def start_task(name, target):
         plans.clear()
         goals.clear()
         feedback.clear()
@@ -105,17 +103,27 @@ def verify(node, directory):
         outcome = task.get_result_async()
         wait(node, lambda: plans, 10, 'initial sweep request')
         assert not plans[0][0].gap_fill
+        return task, outcome
+
+    def route(*positions):
+        reply = PlanCoverage.Response(success=True)
+        for x in positions:
+            pose = PoseStamped(header=grid.header)
+            pose.pose.orientation.w = 1.
+            pose.pose.position.x = x
+            reply.path.poses.append(pose)
+        return reply
+
+    def exercise(name, ratio, expected, *, target=.90, retry=False, error=False,
+                 empty_initial=False, paused=False, cancel=False, reachable=False,
+                 stale_progress=False):
+        task, outcome = start_task(name, target)
         progress = CoverageStatus(task_id=name, map_id=map_id, coverage=ratio)
         coverage.publish(progress)
         wait(node, lambda: feedback and abs(feedback[-1].coverage - ratio) < 1e-6,
              5, 'coverage feedback')
 
-        initial = PlanCoverage.Response(success=True)
-        if not empty_initial:
-            pose = PoseStamped(header=grid.header)
-            pose.pose.orientation.w = 1.
-            pose.pose.position.x = .6
-            initial.path.poses = [pose]
+        initial = route() if empty_initial else route(.6)
         plans[0][1].set_result(initial)
         if not empty_initial:
             wait(node, lambda: goals, 5, 'first navigation goal')
@@ -127,7 +135,7 @@ def verify(node, directory):
                     task_id=name, map_id=map_identity(old_grid), coverage=1.0))
                 wait(node, lambda: len(feedback) >= before + 3, 2, 'stale progress ignored')
                 assert all(abs(f.coverage - ratio) < 1e-6 for f in feedback[before:])
-            goals[0].set_result(not retry)  # Abandon a goal to create an exclusion.
+            goals[0][1].set_result(not retry)  # Abandon a goal to create an exclusion.
             wait(node, lambda: len(plans) == 2, 5, 'gap request')
             assert plans[1][0].gap_fill and bool(plans[1][0].excluded) == retry
             if retry:
@@ -143,10 +151,10 @@ def verify(node, directory):
                 # A valid retry must still be executed to pursue the optional margin.
                 plans[-1][1].set_result(initial)
                 wait(node, lambda: len(goals) == 2, 5, 'reachable gap waypoint')
-                ratio = .92
+                ratio = 1.0
                 coverage.publish(CoverageStatus(task_id=name, map_id=map_id, coverage=ratio))
                 wait(node, lambda: abs(feedback[-1].coverage - ratio) < 1e-6, 5, 'new progress')
-                goals[1].set_result(True)
+                goals[1][1].set_result(True)
             else:
                 plans[-1][1].set_result(PlanCoverage.Response(
                     success=not error, reason='Planner error' if error else 'No reachable target'))
@@ -174,11 +182,51 @@ def verify(node, directory):
                        for e in history.events) == 1
         print(f'PASS {name}: {response.result.reason}')
 
+    def exercise_stalled_gaps():
+        name = 'stalled-gaps'
+        _, outcome = start_task(name, .90)
+
+        def next_goal(index, x):
+            wait(node, lambda: len(goals) > index or outcome.done(), 5, f'goal at x={x}')
+            assert not outcome.done(), outcome.result()
+            position, pending = goals[index]
+            assert position == x, (index, position, x)
+            return pending
+
+        plans[0][1].set_result(route(.1))
+        next_goal(0, .1).set_result(True)
+        wait(node, lambda: len(plans) == 2, 5, 'first gap plan')
+        assert plans[1][0].gap_fill and not plans[1][0].excluded
+
+        # On the first pass the two failures must replace the route before x=.4.
+        plans[1][1].set_result(route(.2, .3, .4))
+        next_goal(1, .2).set_result(False)
+        next_goal(2, .3).set_result(False)
+        wait(node, lambda: len(plans) == 3 or len(goals) > 3, 5, 'early gap replan')
+        assert len(plans) == 3 and len(goals) == 3
+        request, reply = plans[2]
+        assert request.gap_fill and [p.x for p in request.excluded] == [.2, .3]
+
+        # On the last pass the same failure streak must leave x=.8 executable.
+        reply.set_result(route(.5, .6, .8))
+        next_goal(3, .5).set_result(False)
+        next_goal(4, .6).set_result(False)
+        last = next_goal(5, .8)
+        coverage.publish(CoverageStatus(task_id=name, map_id=map_id, coverage=.90))
+        wait(node, lambda: feedback and abs(feedback[-1].coverage - .90) < 1e-6,
+             5, 'target reached at the last waypoint')
+        last.set_result(True)
+        response = result(outcome)
+        assert response.status == GoalStatus.STATUS_SUCCEEDED and response.result.success, response
+        assert response.result.completed_waypoints == 2 and response.result.failed_waypoints == 4
+        assert len(plans) == 3 and len(goals) == 6
+        print(f'PASS {name}: early replan and reachable final waypoint')
+
     package = 'robot_cleaning_manager'
     binary = Path(get_package_prefix(package)) / 'lib' / package / 'cleaning_task_manager_node'
     manager = subprocess.Popen([
         str(binary), '--ros-args', '-r', f'__ns:={node.get_namespace()}', '-r', '/tf_static:=tf_static',
-        '-p', 'use_coverage_planner:=true', '-p', 'navigation_retries:=0',
+        '-p', 'use_coverage_planner:=true', '-p', 'navigation_retries:=0', '-p', 'max_gap_passes:=2',
         '-p', f'checkpoint_dir:={directory}', '-p', f'cleaning_radius:={geometry["cleaning"]["radius_m"]}',
         '-p', f'map_frame:={frames["global"]}', '-p', f'base_frame:={frames["base_footprint"]}',
     ], start_new_session=True)
@@ -196,6 +244,8 @@ def verify(node, directory):
         exercise('retry-route', .905, GoalStatus.STATUS_SUCCEEDED, retry=True, reachable=True)
         exercise('retry-error', .905, GoalStatus.STATUS_ABORTED, retry=True, error=True)
         exercise('cancel', .905, GoalStatus.STATUS_CANCELED, cancel=True)
+        exercise_stalled_gaps()
+        # The emergency stop remains latched after this task completes.
         exercise('paused', .905, GoalStatus.STATUS_SUCCEEDED, paused=True)
     finally:
         stop(manager)

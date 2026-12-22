@@ -497,7 +497,7 @@ def configure(context):
                                   'max_gap_passes': int(value('max_gap_passes')),
                                   'coverage_completion_margin': float(value('coverage_completion_margin')),
                                   'target_path_efficiency': float(value('gap_efficiency_target')),
-                                  'gap_failure_replan_threshold': 2 if safe_gap else 0}],
+                                  'gap_failure_replan_threshold': int(value('gap_failure_replan_threshold'))}],
                      output='screen'))
         if value('evaluate') == 'true':
             result.extend([
@@ -546,8 +546,9 @@ def generate_launch_description():
         DeclareLaunchArgument('clearance_control', default_value='true', choices=boolean),
         DeclareLaunchArgument('precise_gap_navigation', default_value='true', choices=boolean),
         DeclareLaunchArgument('early_gap_replan', default_value='true', choices=boolean),
-        DeclareLaunchArgument('gap_progress_timeout_s', default_value='35'),
-        DeclareLaunchArgument('gap_navigation_retries', default_value='1'),
+        DeclareLaunchArgument('gap_progress_timeout_s', default_value='15'),
+        DeclareLaunchArgument('gap_navigation_retries', default_value='0'),
+        DeclareLaunchArgument('gap_failure_replan_threshold', default_value='2'),
         DeclareLaunchArgument('max_gap_passes', default_value='4'),
         DeclareLaunchArgument('gap_efficiency_target', default_value='0.8'),
         DeclareLaunchArgument('coverage_completion_margin', default_value='0.01'),

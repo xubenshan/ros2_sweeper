@@ -145,10 +145,6 @@ def main():
                 '-p', f'map_frame:={frames["global"]}',
                 '-p', f'base_frame:={frames["base_footprint"]}',
             ]
-            if args.during_gap:
-                manager_parameters += [
-                    '-p', 'gap_navigation_retries:=0', '-p', 'gap_failure_replan_threshold:=2',
-                ]
             if args.defer_blocked:
                 manager_parameters += ['-p', 'defer_blocked_sweep_goals:=true']
             planner_parameters = [
@@ -195,6 +191,9 @@ def main():
                 assert result.result().result.failed_waypoints > 0
             reopened = False
             if args.during_gap:
+                # Six failed requests should abandon two sweep goals (one retry
+                # each) and two gap goals (no retry) under the manager defaults.
+                assert result.result().result.failed_waypoints == 4
                 versions = []
                 node.create_subscription(String, '/cleaning/planner_map_id', versions.append, latched)
                 planner = node.create_client(PlanCoverage, '/cleaning/plan_coverage')
