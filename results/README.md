@@ -3,8 +3,9 @@
 本目录保留可审阅的报告、汇总表、单次运行的 `result.json` 和关键指标。
 历史报告中的样本量、失败结论和性能限制均保留原样。
 
+- [五场景清扫验收与双房间复测（adffdde）](regression-adffdde/report.md)记录了 90% 目标下的首轮结果、未通过原因和单独复测数据。
 - [窄通道定位恢复与补扫复测](narrow-recovery-20261126/report.md)
-- [仓库整理后最新仿真复测](sim-rerun-20261121-152814/report.md)：五场景、重新构建和核心测试的本轮实测。
+- [仓库整理后仿真复测（2026-11-21）](sim-rerun-20261121-152814/report.md)包含五场景、重新构建和核心测试。
 - [稳定源码恢复时验收（2026-11-21）](stable-20261121/report.md)：完整原始数据保留，包含未通过项。
 - [任务管理与 baseline 验收](refactor-baseline-20261113/report.md)
 - [逐场景 baseline 对比](refactor-baseline-20261113/experiments/comparison.md)
