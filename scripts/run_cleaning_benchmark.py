@@ -40,6 +40,47 @@ SCENARIOS = ('multi_room', 'dynamic', 'narrow', 'islands', 'living_room')
 LAYOUTS = ('multi_room', 'islands', 'narrow')
 
 
+def scenario_scopes(selection, whole_map):
+    """Return each requested scene and whether its task covers the entire map."""
+    if selection == 'all':
+        return {name: whole_map or name != 'dynamic' for name in SCENARIOS}
+    if selection == 'layouts':
+        return dict.fromkeys(LAYOUTS, True)
+    return {selection: whole_map or selection == 'living_room'}
+
+
+def evaluate_run(report):
+    """Use the independent whole-map meter only for a matching task scope."""
+    def reached(key, target):
+        value = report.get(key)
+        # The action feedback and meter both use float32.
+        return bool(report.get('measurement_valid') and value is not None and
+                    math.isfinite(value) and value + 1e-7 >= target)
+
+    whole = report['task_scope'] == 'all'
+    action = report.get('action_status') == GoalStatus.STATUS_SUCCEEDED
+    coverage = reached('ratio' if whole else 'task_coverage', report['requested_coverage'])
+    efficiency = reached('efficiency', .80) if whole else None
+    passed = bool(action and report.get('success') and not report.get('timed_out')
+                  and not report.get('error') and coverage)
+    return dict(action_passed=action, truth_coverage_passed=coverage if whole else None,
+                coverage_passed=coverage, efficiency_passed=efficiency,
+                regression_passed=passed, performance_passed=bool(passed and efficiency))
+
+
+def source_revision():
+    """Record the source revision once, before writing any benchmark output."""
+    try:
+        def git(*args):
+            return subprocess.check_output(['git', *args], cwd=ROOT, text=True,
+                                           stderr=subprocess.DEVNULL).strip()
+
+        return {'commit': git('rev-parse', 'HEAD'),
+                'dirty': bool(git('status', '--porcelain', '--', 'scripts', 'ros2_ws/src'))}
+    except (OSError, subprocess.CalledProcessError):
+        return {'commit': None, 'dirty': None}
+
+
 class Measurements:
     def __init__(self, node, observe_costmaps=False):
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -404,13 +445,14 @@ def stop_gazebo_partition(partition):
             time.sleep(.5)
 
 
-def run(scenario, args, folder, domain):
+def run(scenario, args, folder, domain, whole_map, revision):
     folder.mkdir(parents=True, exist_ok=True)
     os.environ['ROS_DOMAIN_ID'] = str(domain)
     partition = f'sweeper_benchmark_{domain}_{os.getpid()}'
     os.environ['GZ_PARTITION'] = partition
     launch_args = ['implementation:=cpp', 'mode:=localize', 'evaluate:=true',
                    f'gui:={str(args.gui).lower()}', 'rviz:=false',
+                   f'coverage_target:={args.target}',
                    f'coverage_algorithm:={args.coverage_algorithm}']
     fixture_world_name = scenario if scenario == 'dynamic' else 'default'
     if scenario == 'living_room':
@@ -423,7 +465,7 @@ def run(scenario, args, folder, domain):
             'enable_tof:=false',
         ]
     launch_args += [f'odom_source:={args.odom_source}']
-    if scenario == 'living_room' or args.whole_map:
+    if whole_map:
         launch_args += ['benchmark_nav:=true']
     launch_args += [
         f'tof_costmap:={str(args.tof_costmap).lower()}',
@@ -466,8 +508,7 @@ def run(scenario, args, folder, domain):
             f'direct_sweep_navigation:={str(args.direct_sweep_navigation).lower()}']
     if args.through_poses is not None:
         launch_args += [f'use_through_poses:={str(args.through_poses).lower()}']
-    whole_map = scenario == 'living_room' or args.whole_map
-    report = {'scenario': scenario, 'domain': domain, 'command': launch_args,
+    report = {'scenario': scenario, 'domain': domain, 'command': launch_args, **revision,
               'coverage_algorithm': args.coverage_algorithm,
               'task_scope': 'all' if whole_map else 'regions',
               'requested_coverage': args.target,
@@ -715,10 +756,7 @@ def run(scenario, args, folder, domain):
         report.get('pause') and report.get('resume')
     ):
         report.update(success=False, error='Pause/resume scenario did not complete')
-    if whole_map:
-        report['performance_passed'] = bool(
-            report['measurement_valid'] and report['success'] and not report['timed_out'] and
-            report.get('ratio', 0) >= .90 and report.get('efficiency', 0) >= .80)
+    report.update(evaluate_run(report))
     (folder / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2), flush=True)
     return report
@@ -735,7 +773,7 @@ def main():
     parser.add_argument('--whole-map', action='store_true',
                         help='Compare whole-map cleaning in generated scenes')
     parser.add_argument('--require-performance', action='store_true',
-                        help='Require three successful runs per layout at 90%% coverage and 80%% efficiency')
+                        help='Also require 80%% efficiency on at least three whole-map runs per scene')
     parser.add_argument('--startup-only', action='store_true',
                         help='Check lifecycle and action readiness without starting cleaning')
     parser.add_argument('--startup-retries', type=int, default=1)
@@ -789,11 +827,9 @@ def main():
     parser.add_argument('--exercise-pause', action='store_true')
     parser.add_argument('--baseline-nav-params', default='')
     args = parser.parse_args()
-    scenarios = {'all': SCENARIOS[:3], 'layouts': LAYOUTS}.get(args.scenario, (args.scenario,))
-    if args.scenario == 'layouts':
-        args.whole_map = True
+    scenarios = scenario_scopes(args.scenario, args.whole_map)
     if args.require_performance and (
-        args.startup_only or args.runs < 3 or not (args.whole_map or args.scenario == 'living_room')
+        args.startup_only or args.runs < 3 or not all(scenarios.values())
     ):
         parser.error('--require-performance requires whole-map tasks and at least three runs')
     if args.static_sweep and not args.open_floor:
@@ -816,25 +852,31 @@ def main():
         or args.startup_retries < 0 or args.domain < 0
         or args.domain + len(scenarios) * args.runs * (args.startup_retries + 1) > 232):
         parser.error('Invalid run count, target, timeout or domain range')
+    revision = source_revision()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     reports = []
     domain = args.domain
-    for scenario in scenarios:
+    for scenario, whole_map in scenarios.items():
         for run_index in range(1, args.runs + 1):
             folder = output / scenario / f'run-{run_index}'
             report = {}
             for attempt in range(args.startup_retries + 1):
                 attempt_folder = folder if attempt == 0 else folder / f'retry-{attempt}'
-                report = run(scenario, args, attempt_folder, domain)
+                report = run(scenario, args, attempt_folder, domain, whole_map, revision)
                 domain += 1
                 if report['nav_ready']:
                     break
             reports.append(report)
+    gate = 'success' if args.startup_only else (
+        'performance_passed' if args.require_performance else 'regression_passed')
     summary = {}
     for scenario in scenarios:
-        relevant = [r for r in reports if r['scenario'] == scenario and r.get('measurement_valid')]
-        summary[scenario] = {}
+        runs = [r for r in reports if r['scenario'] == scenario]
+        relevant = [r for r in runs if r.get('measurement_valid')]
+        summary[scenario] = {**revision, 'task_scope': runs[0]['task_scope'],
+                             'requested_coverage': args.target, 'gate': gate, 'runs': len(runs),
+                             'passed': sum(bool(r.get(gate)) for r in runs)}
         for field in ('ratio', 'efficiency', 'truth_path_m', 'revisit_ratio',
                       'path_to_85_m', 'path_to_90_m', 'nav_goal_success_rate'):
             values = [r[field] for r in relevant if r.get(field) is not None]
@@ -842,8 +884,10 @@ def main():
                 summary[scenario][field] = {'mean': statistics.mean(values),
                                             'min': min(values), 'max': max(values), 'n': len(values)}
     (output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
-    fields = ['scenario', 'coverage_algorithm', 'task_scope', 'action_status', 'success',
-              'measurement_valid', 'performance_passed', 'reason',
+    fields = ['scenario', 'commit', 'dirty', 'domain', 'coverage_algorithm', 'task_scope',
+              'requested_coverage', 'action_status', 'action_passed', 'success', 'timed_out',
+              'measurement_valid', 'truth_coverage_passed', 'coverage_passed', 'efficiency_passed',
+              'regression_passed', 'performance_passed', 'reason',
               'ratio', 'efficiency', 'revisit_ratio', 'truth_path_m',
               'path_to_70_m', 'path_to_80_m', 'path_to_85_m', 'path_to_90_m',
               'truth_target_cells', 'ideal_path_m', 'planned_path_m',
@@ -856,12 +900,10 @@ def main():
               'contact_recoveries_started',
               'contact_recoveries_cleared', 'pause', 'resume', 'error']
     with (output / 'summary.csv').open('w', newline='') as file:
-        writer = csv.DictWriter(file, fieldnames=fields, extrasaction='ignore')
+        writer = csv.DictWriter(file, fieldnames=fields, extrasaction='ignore', lineterminator='\n')
         writer.writeheader()
         writer.writerows(reports)
-    passed = all(r['success'] for r in reports)
-    if args.require_performance:
-        passed = all(r['performance_passed'] for r in reports)
+    passed = all(r.get(gate) for r in reports)
     raise SystemExit(0 if passed else 1)
 
 

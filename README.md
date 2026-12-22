@@ -110,6 +110,8 @@ Gazebo Ground Truth -> Coverage Meter -> 自动化回归与实验报告
 
 ### 1. 单元测试与故障注入
 
+[GitHub Actions](.github/workflows/ci.yml) 在推送和 Pull Request 时运行格式检查、独立编译、核心包测试、Benchmark 判定测试与无 Gazebo 的 ROS 2 故障注入。在安装了工作流依赖的 Jazzy 环境中，运行 `scripts/run_ci.sh` 即可复现。构建目录位于 `log/ci/`，不覆盖日常工作区。完整 Gazebo 五场景验收单独运行。
+
 - **核心 5 包单元测试（`colcon test`）**：**`100 tests, 0 errors, 0 failures, 0 skipped`**（含 85 项 GTest/Pytest 具体测试与 15 项 CTest 套件入口），覆盖状态机转换、检查点原子持久化、航点合批、航点保护、定位迟滞判定、健康消息超时、暂停所有权、覆盖规划与 2-opt 补扫重排、速度安全策略及几何一致性校验。
 - [**地图启动时序测试**](scripts/verify_map_startup.py)让任务管理器先收到地图，验证地图未到或同尺寸地图有一格不同时，任务保持 `WAITING_MAP`。同步后只初始化和规划一次。测试还覆盖空地图、超时、取消、急停、旧版本请求和运行中仅规划器换图。
 - [**补扫结束测试**](scripts/verify_gap_completion.py)验证补扫规划成功但无可达航点时的任务结果。若有排除点，先移除排除点重试一次。仍无航点时，达到任务目标即可成功，无需额外达到默认的 1 个百分点余量。覆盖率不足、主扫路线为空或规划器报错时仍返回失败。
@@ -220,22 +222,20 @@ ros2 topic echo /coverage_meter/efficiency
 
 ### 4. 自动化 Benchmark 回归
 
+在工作区根目录执行以下命令。默认按 90% 目标验收四个整图场景和一个动态障碍分区场景，并在双房间场景中验证暂停与恢复。
+
 ```bash
-python3 scripts/run_cleaning_benchmark.py \
-  --scenario living_room \
-  --runs 1 \
-  --whole-map \
-  --no-gui \
-  --timeout 900 \
-  --coverage-algorithm optimized \
-  --odom-source robot_wheels --no-direct-sweep-navigation --through-poses --compare-poses \
-  --collision-aware-nav --clearance-control --precise-gap-navigation \
+scripts/run_cleaning_benchmark.sh --scenario all --exercise-pause \
+  --no-gui --odom-source robot_wheels --no-direct-sweep-navigation --through-poses \
+  --compare-poses --collision-aware-nav --clearance-control --precise-gap-navigation \
   --target-gap-coverage --gap-efficiency-target 0.8 --guard-gap-goals \
-  --open-floor --refine-sweep \
-  --output results/manual-living-room
+  --open-floor --refine-sweep --timeout 900 --output results/manual-five
 ```
 
-内置场景支持：`living_room`（正式客厅）、`multi_room`（双房间，可加 `--exercise-pause` 验证暂停恢复）、`islands`（障碍岛）、`narrow`（窄通道）、`dynamic`（动态障碍，移除 `--whole-map` 执行分区任务）。
+- `--scenario all` 包含 `multi_room`、`dynamic`、`narrow`、`islands`、`living_room`。`--whole-map` 会将动态障碍也切为整图。单独运行生成的静态场景时，加 `--whole-map` 执行整图任务。
+- 默认要求每轮 Action 成功、场景检查通过、测量有效、未超时且覆盖率达到 `--target`。整图采用 Gazebo 独立真值。分区采用任务覆盖率，整图真值仅供参考。任一轮未通过，进程退出码为 1。
+- `--require-performance` 额外要求每轮路径效率达到 80%，仅适用于全部为整图且 `--runs` 至少为 3 的测试。`--startup-only` 只验证启动。
+- 每轮 `result.json` 记录源码提交、工作区改动标记、启动参数和各项判定。`summary.csv` 列出逐轮结果，`summary.json` 按场景统计通过次数和有效测量值。
 
 ### 5. Gazebo 断点续扫验证
 

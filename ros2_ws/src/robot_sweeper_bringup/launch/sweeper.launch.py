@@ -508,7 +508,7 @@ def configure(context):
                 Node(package='oomwoo_sim_support', executable='coverage_meter', output='screen',
                      parameters=[{'use_sim_time': sim_time,
                                   **geometry_parameters['meter'],
-                                  'coverage_target': 0.90}],
+                                  'coverage_target': float(value('coverage_target'))}],
                      remappings=[('cleaning_active', '/cleaning/active')]),
             ])
         if value('rviz') == 'true':
@@ -551,6 +551,7 @@ def generate_launch_description():
         DeclareLaunchArgument('max_gap_passes', default_value='4'),
         DeclareLaunchArgument('gap_efficiency_target', default_value='0.8'),
         DeclareLaunchArgument('coverage_completion_margin', default_value='0.01'),
+        DeclareLaunchArgument('coverage_target', default_value='0.90'),
         DeclareLaunchArgument('use_sim_time', default_value='true', choices=boolean),
         DeclareLaunchArgument('odom_source', default_value='robot_wheels',
                               choices=['robot_wheels', 'ground_truth']),
