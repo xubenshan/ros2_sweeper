@@ -40,14 +40,16 @@ bool TaskStateMachine::can_transition(TaskState next) const noexcept
              next == TaskState::canceling || next == TaskState::failed;
     case TaskState::planning:
       return next == TaskState::running || next == TaskState::paused || next == TaskState::canceling ||
-             next == TaskState::failed;
+             next == TaskState::succeeded || next == TaskState::failed;
     case TaskState::running:
       return next == TaskState::planning || next == TaskState::paused ||
              next == TaskState::recovering || next == TaskState::stopping ||
              next == TaskState::canceling || next == TaskState::succeeded ||
              next == TaskState::failed;
     case TaskState::paused:
-      return next == resume_state_ || next == TaskState::stopping ||
+      // A pending gap plan can finish the task without restoring motion.
+      return next == resume_state() || next == TaskState::stopping ||
+             (paused_from_ == TaskState::planning && next == TaskState::succeeded) ||
              next == TaskState::canceling || next == TaskState::failed;
     case TaskState::recovering:
       return next == TaskState::running || next == TaskState::paused ||
@@ -71,8 +73,7 @@ bool TaskStateMachine::transition(TaskState next) noexcept
     return false;
   }
   if (next == TaskState::paused) {
-    // Before prepare(), a resume must still load the map and any saved checkpoint.
-    resume_state_ = state_ == TaskState::waiting_map ? TaskState::waiting_map : TaskState::running;
+    paused_from_ = state_;
   }
   state_ = next;
   return true;

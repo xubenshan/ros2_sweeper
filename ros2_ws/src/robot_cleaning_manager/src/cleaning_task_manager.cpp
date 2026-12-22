@@ -669,7 +669,8 @@ private:
 
   bool planning(std::uint64_t generation) const
   {
-    return task_ && generation_ == generation && planning_in_flight_ && !task_->is_canceling() &&
+    return task_ && !shutting_down_ && generation_ == generation && planning_in_flight_ &&
+           !task_->is_canceling() &&
            (state() == TaskState::planning || state() == TaskState::paused);
   }
 
@@ -717,6 +718,10 @@ private:
           return;
         }
         planning_in_flight_ = false;
+        if (!checkpoint_error_.empty()) {
+          finish(TaskState::failed, checkpoint_error_);
+          return;
+        }
         const auto response = future.get();
         if (!response->success || response->path.poses.empty()) {
           if (should_retry_gap_plan_without_exclusions(
@@ -726,6 +731,11 @@ private:
               "Gap replan found no route with %zu goal exclusions; retrying without them",
               exclusion_count);
             request_plan(gap, true);
+            return;
+          }
+          // A successful gap search may legitimately find no reachable waypoints.
+          if (gap && response->success) {
+            finish_gap_fill(GapStatus::no_reachable_goals);
             return;
           }
           auto reason = response->reason.empty() ? std::string("Planner returned no route") :
@@ -1100,7 +1110,7 @@ private:
         !stopping_for_coverage_)
       {
         const auto decision = decide_completion(
-          current_.coverage, coverage_target_, coverage_completion_margin_, false);
+          current_.coverage, coverage_target_, coverage_completion_margin_);
         if (decision.finish) {
           stopping_for_coverage_ = true;
           nav_.cancel();
@@ -1120,7 +1130,7 @@ private:
     }
     if (use_planner_) {
       const auto decision = decide_completion(
-        current_.coverage, coverage_target_, coverage_completion_margin_, false);
+        current_.coverage, coverage_target_, coverage_completion_margin_);
       if (decision.finish) {
         finish(decision.success ? TaskState::succeeded : TaskState::failed, decision.reason);
         return;
@@ -1133,7 +1143,8 @@ private:
         RCLCPP_WARN(get_logger(), "Replanning gaps after consecutive unreachable goals");
         request_plan(true);
       } else {
-        finish_gap_budget_exhausted("Gap-fill route stalled after the final replanning attempt");
+        finish_gap_fill(
+          GapStatus::pass_limit, "Gap-fill route stalled after the final replanning attempt");
       }
       return;
     }
@@ -1157,7 +1168,7 @@ private:
         if (current_.pass < static_cast<std::size_t>(std::max(0, max_gap_passes_))) {
           request_plan(true);
         } else {
-          finish_gap_budget_exhausted();
+          finish_gap_fill(GapStatus::pass_limit);
         }
         return;
       }
@@ -1285,10 +1296,10 @@ private:
     }
   }
 
-  void finish_gap_budget_exhausted(const std::string & context = {})
+  void finish_gap_fill(GapStatus gaps, const std::string & context = {})
   {
     const auto decision = decide_completion(
-      current_.coverage, coverage_target_, coverage_completion_margin_, true);
+      current_.coverage, coverage_target_, coverage_completion_margin_, gaps);
     std::string reason = decision.reason;
     if (current_.failed > 0) {
       reason += "; skipped goals after navigation failures=" + std::to_string(current_.failed);
