@@ -107,7 +107,8 @@ Gazebo Ground Truth -> Coverage Meter -> 自动化回归与实验报告
 
 ### 1. 单元测试与故障注入
 
-- **核心 5 包单元测试（`colcon test`）**：**`90 tests, 0 errors, 0 failures, 0 skipped`**（含 75 项 GTest/Pytest 具体测试与 15 项 CTest 套件入口），覆盖状态机转换、检查点原子持久化、航点合批、航点保护、定位迟滞判定、暂停所有权、覆盖规划与 2-opt 补扫重排、速度安全策略及几何一致性校验。
+- **核心 5 包单元测试（`colcon test`）**：**`91 tests, 0 errors, 0 failures, 0 skipped`**（含 76 项 GTest/Pytest 具体测试与 15 项 CTest 套件入口），覆盖状态机转换、检查点原子持久化、航点合批、航点保护、定位迟滞判定、暂停所有权、覆盖规划与 2-opt 补扫重排、速度安全策略及几何一致性校验。
+- **任务急停（[`verify_estop.py`](scripts/verify_estop.py)）**：等待地图或规划时触发急停，任务保持暂停。地图到达、路线返回、解除急停或定位恢复均不会自动启动导航。解除急停后，需等待在途规划完成，再调用 `/cleaning/resume` 手动恢复。
 - **运动安全仲裁（`verify_motion_safety.py`）**：急停响应 **`1.23 ms`**，看门狗超时停车 **`0.311 s`**，源切换、碰撞制动、恢复暂停与心跳丢失停车全部通过。
 - **取消拒收兜底（`verify_cancel_timeout.py`）**：Nav2 拒绝取消后 **`8.004 s`** 自动撤销运动授权并以 `ABORTED` 终止，未下发后续航点。
 - **动态阻塞重规划（`verify_coverage_replan.py`）**：默认模式、`--defer-blocked` 与 `--during-gap --local-costmap` 全部通过。

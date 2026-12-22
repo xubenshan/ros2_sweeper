@@ -36,8 +36,8 @@ bool TaskStateMachine::can_transition(TaskState next) const noexcept
     case TaskState::idle:
       return next == TaskState::waiting_map;
     case TaskState::waiting_map:
-      return next == TaskState::planning || next == TaskState::canceling ||
-             next == TaskState::failed;
+      return next == TaskState::planning || next == TaskState::paused ||
+             next == TaskState::canceling || next == TaskState::failed;
     case TaskState::planning:
       return next == TaskState::running || next == TaskState::paused || next == TaskState::canceling ||
              next == TaskState::failed;
@@ -47,9 +47,8 @@ bool TaskStateMachine::can_transition(TaskState next) const noexcept
              next == TaskState::canceling || next == TaskState::succeeded ||
              next == TaskState::failed;
     case TaskState::paused:
-      return next == TaskState::running || next == TaskState::stopping ||
-             next == TaskState::canceling ||
-             next == TaskState::failed;
+      return next == resume_state_ || next == TaskState::stopping ||
+             next == TaskState::canceling || next == TaskState::failed;
     case TaskState::recovering:
       return next == TaskState::running || next == TaskState::paused ||
              next == TaskState::planning || next == TaskState::stopping ||
@@ -70,6 +69,10 @@ bool TaskStateMachine::transition(TaskState next) noexcept
 {
   if (!can_transition(next)) {
     return false;
+  }
+  if (next == TaskState::paused) {
+    // Before prepare(), a resume must still load the map and any saved checkpoint.
+    resume_state_ = state_ == TaskState::waiting_map ? TaskState::waiting_map : TaskState::running;
   }
   state_ = next;
   return true;

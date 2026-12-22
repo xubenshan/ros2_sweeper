@@ -12,7 +12,7 @@
 已有 `NavigationExecutor` 继续负责 Nav2 Action 生命周期与超时；`CheckpointStore` 负责原子持久化；
 `CompletionDecision` 负责完成判定。协调器不再复制这些策略。
 
-异步结果有两层隔离：规划响应同时校验任务 `generation`、当前 `PLANNING` 状态和取消标志；
+异步结果有两层隔离：规划响应校验任务 `generation`、请求是否仍在等待响应、当前状态（`PLANNING` 或 `PAUSED`）和取消标志。
 导航响应同时校验 `NavigationExecutor` 内部序号和任务 `generation`。旧任务或已取消目标的延迟回调不能推进新任务。
 
 ## 状态机
@@ -23,6 +23,8 @@
 主要合法转换：
 
 - `IDLE/终态 -> WAITING_MAP -> PLANNING -> RUNNING`
+- `WAITING_MAP -> PAUSED -> WAITING_MAP`（急停后手动恢复，重新检查启动条件）
+- `PLANNING -> PAUSED -> RUNNING`（规划结果就绪后仍须满足恢复条件）
 - `RUNNING -> PLANNING`（补扫）、`RUNNING <-> PAUSED`
 - `RUNNING -> RECOVERING -> RUNNING/PLANNING/STOPPING`
 - 任一活动阶段可进入 `CANCELING -> CANCELED`
@@ -30,6 +32,10 @@
 - 仅 `RUNNING` 可按完成判定进入 `SUCCEEDED`
 
 所有转换必须调用 `transition_to`；非法转换保留原状态并记录错误。
+
+急停会接管已暂停的任务，禁止定位恢复触发自动续扫。等待地图时急停会保留尚未加载的检查点。
+规划时急停允许保存返回的路线，规划请求完成前拒绝恢复。解除急停时，速度仲裁器清除缓存的任务状态。
+操作员须在解除急停后调用 `/cleaning/resume`，任务管理器才会重新检查启动条件或继续执行路线。
 
 ## 参数分类
 

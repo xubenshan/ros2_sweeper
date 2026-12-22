@@ -29,10 +29,12 @@ class TaskStateMachine
 {
 public:
   TaskState state() const noexcept {return state_;}
+  TaskState resume_state() const noexcept {return resume_state_;}
   bool can_transition(TaskState next) const noexcept;
   bool transition(TaskState next) noexcept;
 
 private:
   TaskState state_{TaskState::idle};
+  TaskState resume_state_{TaskState::running};
 };
 }  // namespace robot_cleaning_manager

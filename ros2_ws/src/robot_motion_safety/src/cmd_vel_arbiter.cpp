@@ -82,6 +82,10 @@ public:
     estop_service_ = create_service<SetBool>("motion/estop", [this](
         SetBool::Request::SharedPtr request, SetBool::Response::SharedPtr reply)
       {
+        if (estop_ && !request->data) {
+          // Require a fresh task state before restoring automatic motion.
+          state_.clear();
+        }
         estop_ = request->data;
         std_msgs::msg::Bool status;
         status.data = estop_;

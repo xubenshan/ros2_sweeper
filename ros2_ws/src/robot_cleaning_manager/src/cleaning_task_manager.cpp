@@ -191,19 +191,29 @@ public:
         }
       });
     estop_sub_ = create_subscription<std_msgs::msg::Bool>(
-      "motion/estop_state", latched, [this](std_msgs::msg::Bool::ConstSharedPtr msg) {
+      "motion/estop_state", rclcpp::QoS(10).transient_local(),
+      [this](std_msgs::msg::Bool::ConstSharedPtr msg) {
         estopped_ = msg->data;
-        if (estopped_) {
-          pause_ownership_.set(PauseOwner::emergency_stop);
-          record_event("EMERGENCY_STOP", CleaningEvent::WARNING, "Emergency stop asserted");
+        if (!estopped_) {
+          return;
         }
-        if (estopped_ && task_ &&
-          (state() == TaskState::running || state() == TaskState::recovering))
+        record_event("EMERGENCY_STOP", CleaningEvent::WARNING, "Emergency stop asserted");
+        if (!task_ || task_->is_canceling() ||
+          (state() != TaskState::paused && !state_machine_.can_transition(TaskState::paused)))
         {
-          active_pub_->publish(std_msgs::msg::Bool{});
-          transition_to(TaskState::paused, "emergency stop asserted");
-          stop_recovery();
-          nav_.cancel();
+          return;
+        }
+        // An emergency stop also revokes a pending localization auto-resume.
+        pause_ownership_.set(PauseOwner::emergency_stop);
+        if (state() == TaskState::paused) {
+          return;
+        }
+        active_pub_->publish(std_msgs::msg::Bool{});
+        transition_to(TaskState::paused, "emergency stop asserted");
+        stop_recovery();
+        nav_.cancel();
+        // Do not replace a checkpoint before prepare() has loaded it.
+        if (!current_.path.empty()) {
           persist();
         }
       });
@@ -296,20 +306,30 @@ public:
     resume_ = create_service<Trigger>("cleaning/resume", [this](
       Trigger::Request::SharedPtr, Trigger::Response::SharedPtr reply)
       {
-        if (!task_ || state() != TaskState::paused || nav_.busy() || !nav_.ready() || estopped_ ||
-          !localization_healthy_) {
+        if (!task_ || task_->is_canceling() || shutting_down_ || state() != TaskState::paused ||
+          estopped_ || planning_in_flight_ || nav_.busy())
+        {
           reply->message =
-            "Wait for a paused task, healthy localization, and navigation cancel acknowledgment";
+            "Wait for a paused task, cleared emergency stop and idle planning/navigation";
           return;
         }
-        reply->success = true;
-        std_msgs::msg::Bool active;
-        active.data = true;
-        active_pub_->publish(active);
+        const auto next = state_machine_.resume_state();
+        if (next == TaskState::waiting_map) {
+          started_ = std::chrono::steady_clock::now();
+          reply->message = "Resuming startup checks";
+        } else {
+          if (!nav_.ready() || !localization_healthy_) {
+            reply->message = "Wait for healthy localization and navigation readiness";
+            return;
+          }
+          std_msgs::msg::Bool active;
+          active.data = true;
+          active_pub_->publish(active);
+          reply->message = "Resuming remaining route from the current pose";
+        }
         pause_ownership_.clear();
         record_event("MANUAL_RESUME", CleaningEvent::INFO, "Resume requested by operator");
-        reply->message = "Resuming remaining route from the current pose";
-        transition_to(TaskState::running, "resume requested");
+        reply->success = transition_to(next, "resume requested");
       });
     server_ = rclcpp_action::create_server<CleanTask>(
       this, "cleaning/task",
@@ -620,9 +640,8 @@ private:
 
   bool planning(std::uint64_t generation) const
   {
-    const bool accepts_result = state() == TaskState::planning ||
-      (state() == TaskState::paused && pause_ownership_.localization_owned() && planning_in_flight_);
-    return task_ && generation_ == generation && accepts_result && !task_->is_canceling();
+    return task_ && generation_ == generation && planning_in_flight_ && !task_->is_canceling() &&
+           (state() == TaskState::planning || state() == TaskState::paused);
   }
 
   void request_plan(bool gap, bool ignore_goal_exclusions = false)
@@ -717,6 +736,15 @@ private:
       finish(TaskState::failed, checkpoint_error_);
       return;
     }
+    active_batch_size_ = 1;
+    single_pose_fallback_ = false;
+    stopping_for_coverage_ = false;
+    // An emergency stop still owns the pause after release, even if a plan arrives late.
+    if (pause_ownership_.owner() == PauseOwner::emergency_stop) {
+      record_event("EMERGENCY_STOP_HELD_ROUTE", CleaningEvent::WARNING,
+        "Route saved after emergency stop; waiting for manual resume");
+      return;
+    }
     if (!localization_healthy_) {
       pause_ownership_.set(PauseOwner::localization);
       active_pub_->publish(std_msgs::msg::Bool{});
@@ -738,9 +766,6 @@ private:
       record_event("LOCALIZATION_AUTO_RESUME", CleaningEvent::INFO,
         "Localization stable; starting the saved route");
     }
-    active_batch_size_ = 1;
-    single_pose_fallback_ = false;
-    stopping_for_coverage_ = false;
     transition_to(TaskState::running, "route ready");
   }
 
@@ -995,7 +1020,7 @@ private:
       if (planning_in_flight_) {
         if (std::chrono::steady_clock::now() > plan_deadline_) {
           planning_in_flight_ = false;
-          finish(TaskState::failed, "Coverage planning timed out while localization was unavailable");
+          finish(TaskState::failed, "Coverage planning timed out while paused");
         }
         return;
       }

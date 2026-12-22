@@ -80,6 +80,12 @@ def main():
         drive(edge, .20, .20)
         assert latest_zero()
         set_estop(False)
+        # A cached RUNNING state may outlive an emergency stop while the manager
+        # is busy. Fresh heartbeats and velocity samples alone cannot re-arm it.
+        before = len(observed)
+        drive(nav, .18, .35, beat=True)
+        assert len(observed) > before and all(
+            abs(x) < 1e-6 and abs(z) < 1e-6 for _, x, z in observed[before:])
         state.publish(String(data='RUNNING'))
         drive(nav, .18, .35, beat=True)
         wait(node, lambda: observed[-1][1] > .15, 3, 'navigation after estop')
@@ -96,7 +102,8 @@ def main():
         drive(nav, .13, .65)
         assert latest_zero()
         print(json.dumps({'source_handoff': True, 'watchdog_wall_s': watchdog,
-                          'estop_wall_s': estop_latency, 'contact_stop': True,
+                          'estop_wall_s': estop_latency, 'stale_state_blocked': True,
+                          'contact_stop': True,
                           'recovery_pause': True, 'heartbeat_loss': True}, indent=2))
     finally:
         stop(process)

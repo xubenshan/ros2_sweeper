@@ -43,6 +43,21 @@ TEST(TaskState, PauseResumeAndCancel)
   EXPECT_TRUE(machine.transition(TaskState::canceled));
 }
 
+TEST(TaskState, EmergencyStopBeforeMapCannotSkipStartupOrPlanning)
+{
+  TaskStateMachine machine;
+  ASSERT_TRUE(machine.transition(TaskState::waiting_map));
+  ASSERT_TRUE(machine.transition(TaskState::paused));
+  EXPECT_EQ(machine.resume_state(), TaskState::waiting_map);
+  EXPECT_FALSE(machine.transition(TaskState::running));
+  ASSERT_TRUE(machine.transition(machine.resume_state()));
+  ASSERT_TRUE(machine.transition(TaskState::planning));
+  ASSERT_TRUE(machine.transition(TaskState::paused));
+  EXPECT_EQ(machine.resume_state(), TaskState::running);
+  EXPECT_FALSE(machine.transition(TaskState::waiting_map));
+  EXPECT_TRUE(machine.transition(machine.resume_state()));
+}
+
 TEST(TaskState, NavigationFailureRecoveryAndStop)
 {
   TaskStateMachine machine;
@@ -96,7 +111,9 @@ TEST(TaskState, CancelIsLegalFromEveryAsynchronousActivePhase)
       EXPECT_TRUE(machine.transition(TaskState::canceled));
     };
   expect_cancel({TaskState::waiting_map});
+  expect_cancel({TaskState::waiting_map, TaskState::paused});
   expect_cancel({TaskState::waiting_map, TaskState::planning});
+  expect_cancel({TaskState::waiting_map, TaskState::planning, TaskState::paused});
   expect_cancel({TaskState::waiting_map, TaskState::planning, TaskState::running,
     TaskState::paused});
   expect_cancel({TaskState::waiting_map, TaskState::planning, TaskState::running,
