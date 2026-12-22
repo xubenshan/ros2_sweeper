@@ -96,10 +96,8 @@ public:
     }
 
     const auto latched = rclcpp::QoS(1).transient_local();
-    map_sub_ = create_subscription<Grid>("map", latched, [this](Grid::ConstSharedPtr grid) {
-        std::scoped_lock lock(map_mutex_);
-        map_ = std::move(grid);
-      });
+    map_sub_ = create_subscription<Grid>(
+      "map", latched, [this](Grid::ConstSharedPtr grid) {on_map(std::move(grid));});
     costmap_sub_ = create_subscription<Grid>(
       "global_costmap/costmap", latched, [this](Grid::ConstSharedPtr grid) {
         std::scoped_lock lock(map_mutex_);
@@ -132,6 +130,33 @@ public:
     grid_pub_ = create_publisher<Grid>("cleaning/covered_grid", latched);
     plan_pub_ = create_publisher<nav_msgs::msg::Path>("cleaning/planner_path", latched);
     plan_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+    if (continuous_coverage_tracking_) {
+      timer_ = rclcpp::create_timer(
+        this, get_clock(), kContinuousSamplePeriod, std::bind(&CoverageNode::sample, this));
+    } else {
+      timer_ = create_wall_timer(kCellSamplePeriod, std::bind(&CoverageNode::sample, this));
+    }
+  }
+
+private:
+  void on_map(Grid::ConstSharedPtr grid)
+  {
+    {
+      std::scoped_lock lock(map_mutex_);
+      map_ = grid;
+    }
+    // The manager uses discovery of both services to leave WAITING_MAP.
+    // Map callbacks are serialized by the default mutually exclusive group.
+    if (begin_) {
+      return;
+    }
+    try {
+      adapt(*grid);
+    } catch (const std::invalid_argument & error) {
+      RCLCPP_WARN(get_logger(), "Waiting for a valid map: %s", error.what());
+      return;
+    }
+
     plan_ = create_service<Plan>("cleaning/plan_coverage", [this](
         const Plan::Request::SharedPtr request, Plan::Response::SharedPtr response)
       {
@@ -142,15 +167,8 @@ public:
       {
         begin_tracking(*request, *response);
       });
-    if (continuous_coverage_tracking_) {
-      timer_ = rclcpp::create_timer(
-        this, get_clock(), kContinuousSamplePeriod, std::bind(&CoverageNode::sample, this));
-    } else {
-      timer_ = create_wall_timer(kCellSamplePeriod, std::bind(&CoverageNode::sample, this));
-    }
   }
 
-private:
   Grid::ConstSharedPtr map() const
   {
     std::scoped_lock lock(map_mutex_);

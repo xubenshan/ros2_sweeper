@@ -166,25 +166,9 @@ def main():
                 processes.append(subprocess.Popen(
                     [str(binary), '--ros-args', *parameters], start_new_session=True))
             wait(node, task_client.server_is_ready, 15, 'task server')
-            planner = node.create_client(PlanCoverage, '/cleaning/plan_coverage')
-            wait(node, planner.service_is_ready, 15, 'planner')
             wait(node, lambda: map_pub.get_subscription_count() >= 2, 10, 'map subscribers')
             wait(node, lambda: costmap_pub.get_subscription_count() >= (2 if args.defer_blocked else 1),
                  10, 'costmap subscribers')
-            map_pub.publish(grid)
-            start = PoseStamped()
-            start.header.frame_id = 'map'
-            start.pose.position.x = start.pose.position.y = .8
-            start.pose.orientation.w = 1.0
-            request = PlanCoverage.Request(start=start)
-            deadline = time.monotonic() + 5
-            while time.monotonic() < deadline:
-                probe = planner.call_async(request)
-                wait(node, probe.done, 5, 'planner readiness probe')
-                if probe.result().success:
-                    break
-                time.sleep(.1)
-            assert probe.result().success, probe.result().reason
             sent = task_client.send_goal_async(CleanTask.Goal(
                 task_id='blocked-aisle', mode=CleanTask.Goal.ALL, target_coverage=.90))
             wait(node, sent.done, 10, 'task acceptance')
@@ -210,6 +194,11 @@ def main():
                 assert result.result().result.failed_waypoints > 0
             reopened = False
             if args.during_gap:
+                planner = node.create_client(PlanCoverage, '/cleaning/plan_coverage')
+                wait(node, planner.service_is_ready, 15, 'planner')
+                start = PoseStamped(header=grid.header)
+                start.pose.position.x = start.pose.position.y = .8
+                start.pose.orientation.w = 1.0
                 remaining = OccupancyGrid(header=grid.header, info=grid.info)
                 remaining.data = [100 if i % grid.info.width < 14 else 0
                                   for i in range(len(grid.data))]
