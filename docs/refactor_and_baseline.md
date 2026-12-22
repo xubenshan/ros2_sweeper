@@ -47,14 +47,17 @@
 | `row_overlap` | 0.10 | 比例 | 规划 | 相邻清扫带重叠；增大通常提高覆盖但增加距离 |
 | `waypoint_spacing` | 0.40 | m | 规划 | 单条清扫带的航点间距；过大降低路径约束，过小增加调度开销 |
 | `turn_cost` | 0.20 | m/rad 等价代价 | 规划 | 优化算法的转向惩罚；不参与基线排序 |
-| `coverage_completion_margin` | 0.01 | 比例 | 业务 | 正常提前完成前的运行时余量；补扫预算耗尽仍按业务目标判定 |
+| `coverage_completion_margin` | 0.01 | 比例 | 业务 | 管理器和两套补扫算法共用的覆盖余量，范围为 0 至 0.10，目标加余量最多为 100% |
 | `target_path_efficiency` | 0.80（launch） | 比例 | 规划预算 | 估算剩余补扫距离预算；不改变业务覆盖目标 |
 | `minimum_gap_distance_budget_m` | 0.50 | m | 规划预算 | 防止剩余预算过小而无法形成有效补扫路径 |
 | `waypoint_adjustment_radius_m` | 0.15 | m | 运行保护 | costmap 目标受阻时的邻域搜索半径 |
 | `maximum_adjustment_connector_m` | 0.80 | m | 运行保护 | 仅对短连接目标做局部调整，避免偏离规划过远 |
 | `turn_clearance_margin_m` | 0.035 | m | 运行保护 | 急转弯时轴向附加净空 |
 | `turn_diagonal_clearance_m` | 0.025 | m | 运行保护 | 急转弯时对角附加净空 |
-| `planning_timeout_s` | 35 | s | 生命周期 | 覆盖规划服务响应上限 |
+| `gap_progress_timeout_s` | 15 | s | 补扫 | 补扫导航连续无进展时取消当前目标，主扫仍为 35 秒 |
+| `gap_navigation_retries` | 0 | 次 | 补扫 | 单点导航失败后的额外重试次数，不影响合批失败后的单点回退 |
+| `gap_failure_replan_threshold` | 2 | 个 | 补扫 | 连续放弃的航点数达到阈值且还有下一轮时提前重新规划，0 表示关闭，与 `safe_gap` 独立 |
+| `planning_timeout_s` | 60 | s | 生命周期 | 覆盖规划服务响应上限 |
 | `startup_timeout_s` | 60 | s | 生命周期 | 地图、TF、Nav2 和规划服务的总就绪上限 |
 | `nav_unavailable_grace_s` | 5 | s | 生命周期 | 任务中 Nav2 暂时不可用的容忍窗口 |
 

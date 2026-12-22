@@ -112,28 +112,28 @@ Gazebo Ground Truth -> Coverage Meter -> 自动化回归与实验报告
 
 [GitHub Actions](.github/workflows/ci.yml) 在推送和 Pull Request 时运行格式检查、独立编译、核心包测试、Benchmark 判定测试与无 Gazebo 的 ROS 2 故障注入。在安装了工作流依赖的 Jazzy 环境中，运行 `scripts/run_ci.sh` 即可复现。构建目录位于 `log/ci/`，不覆盖日常工作区。完整 Gazebo 五场景验收单独运行。
 
-- **核心 5 包单元测试（`colcon test`）**：**`100 tests, 0 errors, 0 failures, 0 skipped`**（含 85 项 GTest/Pytest 具体测试与 15 项 CTest 套件入口），覆盖状态机转换、检查点原子持久化、航点合批、航点保护、定位迟滞判定、健康消息超时、暂停所有权、覆盖规划与 2-opt 补扫重排、速度安全策略及几何一致性校验。
+- **核心 5 包单元测试**通过 `colcon test` 验证，结果为 **`103 tests, 0 errors, 0 failures, 0 skipped`**（88 项 GTest/Pytest 具体测试与 15 项 CTest 套件入口）。另有 [23 项 Benchmark 测试](scripts/test_benchmark.py)，覆盖参数传递、场景选择和验收判定。
 - [**地图启动时序测试**](scripts/verify_map_startup.py)让任务管理器先收到地图，验证地图未到或同尺寸地图有一格不同时，任务保持 `WAITING_MAP`。同步后只初始化和规划一次。测试还覆盖空地图、超时、取消、急停、旧版本请求和运行中仅规划器换图。
 - [**补扫结束测试**](scripts/verify_gap_completion.py)验证补扫规划成功但无可达航点时的任务结果。若有排除点，先移除排除点重试一次。仍无航点时，达到任务目标即可成功，无需额外达到默认的 1 个百分点余量。覆盖率不足、主扫路线为空或规划器报错时仍返回失败。
 - **任务急停（[`verify_estop.py`](scripts/verify_estop.py)）**：等待地图或规划时触发急停，任务保持暂停。地图到达、路线返回、解除急停或定位恢复均不会自动启动导航。解除急停后，需等待在途规划完成，再调用 `/cleaning/resume` 手动恢复。
 - **运动安全仲裁（`verify_motion_safety.py`）**：急停响应 **`1.23 ms`**，看门狗超时停车 **`0.311 s`**，源切换、碰撞制动、恢复暂停与心跳丢失停车全部通过。
 - [**定位监控失联测试**](scripts/verify_estop.py)分别在任务运行中、人工暂停时和解除急停后中断健康消息，验证速度归零、覆盖冻结、检查点保存和恢复条件。单条健康消息无法恢复运动。
 - [**取消拒收测试**](scripts/verify_cancel_timeout.py)模拟 Nav2 拒绝取消并持续发送非零速度。覆盖人工暂停、换图、导航超时、无进展、合批清扫达标和 Nav2 失活。要求仲裁器在 200 ms 内输出零速度，等待取消确认期间保持停车。另测短暂失活后的恢复和延迟到达的旧生命周期响应。
-- **动态阻塞重规划（`verify_coverage_replan.py`）**：默认模式、`--defer-blocked` 与 `--during-gap --local-costmap` 全部通过。
+- [**动态阻塞重规划**](scripts/verify_coverage_replan.py)覆盖主扫遇阻、临时跳过障碍和补扫中局部代价地图变化。[补扫故障注入](scripts/verify_gap_completion.py)还验证了连续两次放弃航点后重规划，以及最后一轮保留后续可达航点。
 
 ### 2. Gazebo 五场景端到端实测
 
-[五场景实测报告](results/regression-adffdde/report.md)记录了版本 `adffdde` 的首轮结果和双房间单独复测。首轮 **4 个 Action 成功，3 个场景通过验收**。目标为 90%，整图任务按 Gazebo 真值验收，动态障碍分区按任务覆盖率验收。
+[补扫优化后的实测报告](results/gap-recovery-7a194fd/report.md)记录了版本 `7a194fd` 的 **9 轮清扫，9 轮通过，无清扫超时**。客厅和双房间各连续完成 3 轮。目标为 90%，整图按 Gazebo 真值验收，动态障碍分区按任务覆盖率验收。下表列出各场景均值。
 
-| 场景 | 范围 | Action | Gazebo 整图真值 | 任务覆盖率 | 真值里程 | 验收 |
-|---|---|---|---:|---:|---:|---|
-| [双房间](results/regression-adffdde/layouts/multi_room/run-1/result.json) | 整图 | 成功 | 88.91% | 90.80% | 13.90 m | 未通过 |
-| [障碍岛](results/regression-adffdde/layouts/islands/run-1/result.json) | 整图 | 成功 | 91.65% | 91.01% | 10.46 m | 通过 |
-| [窄通道](results/regression-adffdde/layouts/narrow/run-1/result.json) | 整图 | 成功 | 91.30% | 90.77% | 14.33 m | 通过 |
-| [正式客厅](results/regression-adffdde/living/living_room/run-1/result.json) | 整图 | 超时取消 | 89.82% | 88.53% | 42.57 m | 未通过 |
-| [动态障碍](results/regression-adffdde/dynamic/dynamic/run-1/result.json) | 分区 | 成功 | 47.93% | 91.73% | 7.45 m | 通过 |
+| 场景 | 范围 | 通过轮次 | 验收覆盖率 | 清扫用时（秒） | 真值里程（m） | 路径效率 |
+|---|---|---:|---:|---:|---:|---:|
+| [正式客厅](results/gap-recovery-7a194fd/living/summary.csv) | 整图 | 3/3 | 92.41% | 692.9 | 45.46 | 74.95% |
+| [双房间](results/gap-recovery-7a194fd/double-010/summary.csv) | 整图 | 3/3 | 90.34% | 161.7 | 13.84 | 79.03% |
+| [障碍岛](results/gap-recovery-7a194fd/islands/summary.csv) | 整图 | 1/1 | 90.82% | 125.7 | 11.03 | 88.86% |
+| [窄通道](results/gap-recovery-7a194fd/narrow/summary.csv) | 整图 | 1/1 | 91.77% | 188.2 | 16.14 | 58.33% |
+| [动态障碍](results/gap-recovery-7a194fd/dynamic/summary.csv) | 分区 | 1/1 | 91.62% | 116.9 | 5.93 | — |
 
-双房间首轮完成了人工暂停和恢复，任务估算的覆盖率比真值高 1.89 个百分点。[单独复测](results/regression-adffdde/solo/multi_room/run-1/result.json)真值达到 90.69%，未计入首轮统计。正式客厅在补扫时达到 900 秒运行上限。动态障碍场景记录到 59 次障碍物位置更新和 1 次碰撞恢复。
+[上一版实测](results/regression-adffdde/report.md)中，客厅清扫在 900 秒时超时，双房间首轮真值为 88.91%。本轮客厅最慢用时 736.3 秒，有 1 次 Nav2 启动重试。双房间最低真值为 90.29%。窄通道路径效率从 65.69% 降至 58.33%，仍需减少重复行驶。本次未启用 80% 效率门槛。
 
 ### 3. 优化覆盖算法 vs 简单弓字形 Baseline（五场景均值）
 
@@ -236,6 +236,8 @@ scripts/run_cleaning_benchmark.sh --scenario all --exercise-pause \
 
 - `--scenario all` 包含 `multi_room`、`dynamic`、`narrow`、`islands`、`living_room`。`--whole-map` 会将动态障碍也切为整图。单独运行生成的静态场景时，加 `--whole-map` 执行整图任务。
 - 默认要求每轮 Action 成功、场景检查通过、测量有效、未超时且覆盖率达到 `--target`。整图采用 Gazebo 独立真值。分区采用任务覆盖率，整图真值仅供参考。任一轮未通过，进程退出码为 1。
+- 补扫默认在 15 秒无进展后取消当前导航（`--gap-progress-timeout`），单点失败后不原地重试（`--gap-retries 0`）。连续放弃两个航点后，若仍有补扫轮次，使用最新覆盖网格和代价地图重新规划。`--gap-failure-replan-threshold 0` 可关闭这一提前重规划策略。
+- `--coverage-completion-margin` 可设为 0 至 0.10，默认为 0.01。管理器和两种补扫规划算法共用这一余量。按默认设置，任务达到 90% 后会在条件允许时继续补扫至 91%。无可达航点或轮次耗尽时按原始目标判定，验收线始终由 `--target` 指定。
 - `--require-performance` 额外要求每轮路径效率达到 80%，仅适用于全部为整图且 `--runs` 至少为 3 的测试。`--startup-only` 只验证启动。
 - 每轮 `result.json` 记录源码提交、工作区改动标记、启动参数和各项判定。`summary.csv` 列出逐轮结果，`summary.json` 按场景统计通过次数和有效测量值。
 
