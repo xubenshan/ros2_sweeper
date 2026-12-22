@@ -20,14 +20,14 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.task import Future
 from robot_cleaning_interfaces.action import CleanTask
 from robot_cleaning_interfaces.msg import CleaningEvent, CoverageStatus, LocalizationHealth
-from robot_cleaning_interfaces.srv import BeginCoverage, ListCleaningEvents, PlanCoverage
+from robot_cleaning_interfaces.srv import ListCleaningEvents, PlanCoverage
 from std_msgs.msg import Bool, String
 from std_srvs.srv import SetBool, Trigger
 from tf2_ros import StaticTransformBroadcaster
 import yaml
 
 from run_cleaning_benchmark import stop
-from verification_manager import wait_for_action
+from verification_manager import mock_coverage_tracker, wait_for_action
 from verify_navigation import wait
 
 
@@ -65,12 +65,14 @@ def verify(node, directory, processes):
         return reply
 
     async def plan(request, reply):
+        assert request.map_id == map_id, (request.map_id, map_id)
         plans.append(request)
         await release_plan
         target = PoseStamped(header=request.start.header)
         target.pose.orientation.w = 1.0
         target.pose.position.x = .6
         reply.path.poses = [target]
+        reply.map_id = map_id
         reply.success = True
         return reply
 
@@ -86,8 +88,6 @@ def verify(node, directory, processes):
         return NavigateToPose.Result()
 
     node.create_service(GetState, 'bt_navigator/get_state', navigator_state)
-    node.create_service(BeginCoverage, 'cleaning/begin_coverage',
-                        lambda req, res: BeginCoverage.Response(success=True))
     node.create_service(PlanCoverage, 'cleaning/plan_coverage', plan,
                         callback_group=ReentrantCallbackGroup())
     nav = ActionServer(node, NavigateToPose, 'navigate_to_pose', navigate,
@@ -129,7 +129,7 @@ def verify(node, directory, processes):
 
         # Stale coverage and one fresh health message cannot restore motion.
         first_feedback, first_speed = len(feedback), len(speeds)
-        coverage.publish(CoverageStatus(task_id=task_id, coverage=.75))
+        coverage.publish(CoverageStatus(task_id=task_id, map_id=map_id, coverage=.75))
         publish_health()
         started = time.monotonic()
         wait(node, lambda: time.monotonic() - started >= .3, 1, 'isolated health sample')
@@ -208,6 +208,7 @@ def verify(node, directory, processes):
     grid.info.origin.orientation.w = 1.0
     grid.data = [0] * 100
     maps.publish(grid)
+    map_id = mock_coverage_tracker(node, grid)
     expect_pause()
     assert not result(resume.call_async(Trigger.Request())).success
     assert result(estop.call_async(SetBool.Request(data=False))).success
@@ -235,13 +236,13 @@ def verify(node, directory, processes):
     wait(node, lambda: any(e.code == 'LOCALIZATION_RECOVERED' for e in events), 5, 'recovery')
     expect_pause()
     check_health_timeout(auto_resume=False)  # Emergency stop owns the pause.
-    coverage.publish(CoverageStatus(task_id=task_id, coverage=.25))
+    coverage.publish(CoverageStatus(task_id=task_id, map_id=map_id, coverage=.25))
     wait(node, lambda: feedback[-1].coverage == .25, 3, 'progress before interruption')
     check_health_timeout(auto_resume=True)
     assert result(pause.call_async(Trigger.Request())).success
     acknowledge_cancel()
     check_health_timeout(auto_resume=False)  # Operator owns the pause.
-    coverage.publish(CoverageStatus(task_id=task_id, coverage=1.0))
+    coverage.publish(CoverageStatus(task_id=task_id, map_id=map_id, coverage=1.0))
     wait(node, lambda: feedback[-1].coverage == 1.0, 5, 'coverage received')
     finish_nav.set_result(None)
     assert result(outcome).status == GoalStatus.STATUS_SUCCEEDED

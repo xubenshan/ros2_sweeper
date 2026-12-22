@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Check CleanTask results when a gap plan returns no waypoints."""
+from copy import deepcopy
 import os
 from pathlib import Path
 import subprocess
@@ -19,13 +20,13 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.task import Future
 from robot_cleaning_interfaces.action import CleanTask
 from robot_cleaning_interfaces.msg import CoverageStatus, LocalizationHealth
-from robot_cleaning_interfaces.srv import BeginCoverage, ListCleaningEvents, PlanCoverage
+from robot_cleaning_interfaces.srv import ListCleaningEvents, PlanCoverage
 from std_msgs.msg import Bool
 from tf2_ros import StaticTransformBroadcaster
 import yaml
 
 from run_cleaning_benchmark import stop
-from verification_manager import wait_for_action
+from verification_manager import map_identity, mock_coverage_tracker, wait_for_action
 from verify_navigation import wait
 
 
@@ -47,6 +48,7 @@ def verify(node, directory):
     grid.info.origin.orientation.w = 1.
     grid.data = [0] * 100
     maps.publish(grid)
+    map_id = mock_coverage_tracker(node, grid)
     tf = StaticTransformBroadcaster(node)
     transform = TransformStamped(header=grid.header, child_frame_id=frames['base_footprint'])
     transform.transform.rotation.w = 1.
@@ -64,9 +66,12 @@ def verify(node, directory):
     plans, goals, feedback = [], [], []
 
     async def plan(request, _reply):
+        assert request.map_id == map_id, (request.map_id, map_id)
         response = Future()
         plans.append((request, response))
-        return await response
+        reply = await response
+        reply.map_id = map_id
+        return reply
 
     async def navigate(goal):
         outcome = Future()
@@ -79,8 +84,6 @@ def verify(node, directory):
 
     node.create_timer(.1, publish_health)
     node.create_service(GetState, 'bt_navigator/get_state', active)
-    node.create_service(BeginCoverage, 'cleaning/begin_coverage',
-                        lambda req, res: BeginCoverage.Response(success=True))
     node.create_service(PlanCoverage, 'cleaning/plan_coverage', plan,
                         callback_group=ReentrantCallbackGroup())
     nav = ActionServer(node, NavigateToPose, 'navigate_to_pose', navigate)
@@ -90,7 +93,8 @@ def verify(node, directory):
         return future.result()
 
     def exercise(name, ratio, expected, *, target=.90, retry=False, error=False,
-                 empty_initial=False, paused=False, cancel=False, reachable=False):
+                 empty_initial=False, paused=False, cancel=False, reachable=False,
+                 stale_progress=False):
         plans.clear()
         goals.clear()
         feedback.clear()
@@ -101,7 +105,7 @@ def verify(node, directory):
         outcome = task.get_result_async()
         wait(node, lambda: plans, 10, 'initial sweep request')
         assert not plans[0][0].gap_fill
-        progress = CoverageStatus(task_id=name, coverage=ratio)
+        progress = CoverageStatus(task_id=name, map_id=map_id, coverage=ratio)
         coverage.publish(progress)
         wait(node, lambda: feedback and abs(feedback[-1].coverage - ratio) < 1e-6,
              5, 'coverage feedback')
@@ -115,6 +119,14 @@ def verify(node, directory):
         plans[0][1].set_result(initial)
         if not empty_initial:
             wait(node, lambda: goals, 5, 'first navigation goal')
+            if stale_progress:
+                old_grid = deepcopy(grid)
+                old_grid.data[0] = 100
+                before = len(feedback)
+                coverage.publish(CoverageStatus(
+                    task_id=name, map_id=map_identity(old_grid), coverage=1.0))
+                wait(node, lambda: len(feedback) >= before + 3, 2, 'stale progress ignored')
+                assert all(abs(f.coverage - ratio) < 1e-6 for f in feedback[before:])
             goals[0].set_result(not retry)  # Abandon a goal to create an exclusion.
             wait(node, lambda: len(plans) == 2, 5, 'gap request')
             assert plans[1][0].gap_fill and bool(plans[1][0].excluded) == retry
@@ -132,7 +144,7 @@ def verify(node, directory):
                 plans[-1][1].set_result(initial)
                 wait(node, lambda: len(goals) == 2, 5, 'reachable gap waypoint')
                 ratio = .92
-                coverage.publish(CoverageStatus(task_id=name, coverage=ratio))
+                coverage.publish(CoverageStatus(task_id=name, map_id=map_id, coverage=ratio))
                 wait(node, lambda: abs(feedback[-1].coverage - ratio) < 1e-6, 5, 'new progress')
                 goals[1].set_result(True)
             else:
@@ -176,6 +188,7 @@ def verify(node, directory):
         exercise('above-target', .905, GoalStatus.STATUS_SUCCEEDED)
         exercise('at-target', .90, GoalStatus.STATUS_SUCCEEDED)
         exercise('below-target', .899, GoalStatus.STATUS_ABORTED)
+        exercise('stale-map-progress', .899, GoalStatus.STATUS_ABORTED, stale_progress=True)
         exercise('custom-target', .905, GoalStatus.STATUS_ABORTED, target=.95)
         exercise('planner-error', .905, GoalStatus.STATUS_ABORTED, error=True)
         exercise('empty-sweep', .905, GoalStatus.STATUS_ABORTED, empty_initial=True)

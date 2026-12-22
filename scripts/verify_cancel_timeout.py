@@ -23,13 +23,13 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.task import Future
 from robot_cleaning_interfaces.action import CleanTask
 from robot_cleaning_interfaces.msg import CoverageStatus, LocalizationHealth
-from robot_cleaning_interfaces.srv import BeginCoverage, ListCleaningEvents, PlanCoverage
+from robot_cleaning_interfaces.srv import ListCleaningEvents, PlanCoverage
 from std_srvs.srv import Trigger
 from tf2_ros import StaticTransformBroadcaster
 import yaml
 
 from run_cleaning_benchmark import stop
-from verification_manager import wait_for_action
+from verification_manager import mock_coverage_tracker, wait_for_action
 from verify_navigation import wait
 
 
@@ -61,6 +61,8 @@ def exercise(case, cleanup):
         return CancelResponse.REJECT
 
     def plan(request, reply):
+        assert request.map_id == map_id, (request.map_id, map_id)
+        reply.map_id = map_id
         for x in ((.3, .6, .9) if case == 'batch_coverage' else (.6,)):
             pose = PoseStamped(header=request.start.header)
             pose.pose.position.x = x
@@ -71,8 +73,6 @@ def exercise(case, cleanup):
 
     node.create_service(GetState, 'bt_navigator/get_state', navigator_state,
                         callback_group=ReentrantCallbackGroup())
-    node.create_service(BeginCoverage, 'cleaning/begin_coverage',
-                        lambda req, res: BeginCoverage.Response(success=True))
     node.create_service(PlanCoverage, 'cleaning/plan_coverage', plan)
     for action, name in ((NavigateToPose, 'navigate_to_pose'),
                          (NavigateThroughPoses, 'navigate_through_poses')):
@@ -89,6 +89,7 @@ def exercise(case, cleanup):
     grid.info.origin.orientation.w = 1.0
     grid.data = [0] * 100
     map_publisher.publish(grid)
+    map_id = mock_coverage_tracker(node, grid)
     tf = StaticTransformBroadcaster(node)
     transform = TransformStamped(header=grid.header, child_frame_id=frames['base_footprint'])
     transform.transform.rotation.w = 1.
@@ -170,7 +171,7 @@ def exercise(case, cleanup):
         assert result(pause.call_async(Trigger.Request())).success
     elif case == 'batch_coverage':
         assert len(reached[0].request.poses) == 3
-        coverage.publish(CoverageStatus(task_id=case, coverage=.93))
+        coverage.publish(CoverageStatus(task_id=case, map_id=map_id, coverage=.93))
     elif case == 'inactive':
         # Deliver a stale ACTIVE response after the newer INACTIVE response.
         hold_reply = True

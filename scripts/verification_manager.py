@@ -1,16 +1,50 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Start the standalone cleaning manager used by Gazebo restart tests."""
+"""Shared fixtures for standalone cleaning manager tests."""
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import time
 
 from ament_index_python.packages import get_package_prefix, get_package_share_path
-from robot_cleaning_interfaces.srv import ListCleaningEvents
+from rclpy.qos import DurabilityPolicy, QoSProfile
+from robot_cleaning_interfaces.srv import BeginCoverage, ListCleaningEvents
+from std_msgs.msg import String
 import yaml
 
 from run_cleaning_benchmark import stop
 from verify_navigation import wait
+
+
+def map_identity(grid):
+    """Match the C++ map identity for the small grids used by mock planners."""
+    origin = grid.info.origin
+    # ROS serializes resolution as float32 even when Python stores it as a double.
+    resolution, = struct.unpack('f', struct.pack('f', grid.info.resolution))
+    geometry = (f'{grid.header.frame_id} {grid.info.width} {grid.info.height} '
+                f'{resolution:.17g} {origin.position.x:.17g} {origin.position.y:.17g} '
+                f'{origin.orientation.z:.17g} {origin.orientation.w:.17g}')
+    value = 14695981039346656037
+    for byte in geometry.encode() + bytes(grid.data):
+        value = ((value ^ byte) * 1099511628211) & 0xffffffffffffffff
+    return str(value)
+
+
+def mock_coverage_tracker(node, grid):
+    """Advertise the mock planner's map and accept initialization only for that map."""
+    map_id = map_identity(grid)
+    latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+    publisher = node.create_publisher(String, 'cleaning/planner_map_id', latched)
+    publisher.publish(String(data=map_id))
+
+    def begin(request, reply):
+        assert request.map_id == map_id, (request.map_id, map_id)
+        reply.map_id = map_id
+        reply.success = True
+        return reply
+
+    node.create_service(BeginCoverage, 'cleaning/begin_coverage', begin)
+    return map_id
 
 
 def wait_for_action(node, action, service, request, timeout, description, process=None):

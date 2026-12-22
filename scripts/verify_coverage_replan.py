@@ -22,6 +22,7 @@ from robot_cleaning_interfaces.action import CleanTask
 from robot_cleaning_interfaces.msg import LocalizationHealth
 from robot_cleaning_interfaces.srv import PlanCoverage
 from run_cleaning_benchmark import stop
+from std_msgs.msg import String
 from tf2_ros import StaticTransformBroadcaster
 from verify_navigation import wait
 import yaml
@@ -194,15 +195,19 @@ def main():
                 assert result.result().result.failed_waypoints > 0
             reopened = False
             if args.during_gap:
+                versions = []
+                node.create_subscription(String, '/cleaning/planner_map_id', versions.append, latched)
                 planner = node.create_client(PlanCoverage, '/cleaning/plan_coverage')
-                wait(node, planner.service_is_ready, 15, 'planner')
+                wait(node, lambda: versions and versions[-1].data and planner.service_is_ready(),
+                     15, 'planner and map identity')
                 start = PoseStamped(header=grid.header)
                 start.pose.position.x = start.pose.position.y = .8
                 start.pose.orientation.w = 1.0
                 remaining = OccupancyGrid(header=grid.header, info=grid.info)
                 remaining.data = [100 if i % grid.info.width < 14 else 0
                                   for i in range(len(grid.data))]
-                request = PlanCoverage.Request(start=start, gap_fill=True, covered=remaining)
+                request = PlanCoverage.Request(map_id=versions[-1].data, start=start,
+                                               gap_fill=True, covered=remaining)
                 obstacle_active = False
                 publish_costmap()
                 deadline = time.monotonic() + 5
@@ -210,6 +215,7 @@ def main():
                     probe = planner.call_async(request)
                     wait(node, probe.done, 5, 'plan after the obstacle leaves')
                     response = probe.result()
+                    assert response.map_id == request.map_id, 'Planner map changed'
                     if response.success and any(p.pose.position.x > obstacle_x for p in response.path.poses):
                         reopened = True
                         break

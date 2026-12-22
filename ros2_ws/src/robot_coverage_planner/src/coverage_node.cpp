@@ -15,6 +15,7 @@
 #include <rclcpp/create_timer.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <robot_cleaning_interfaces/localization_watchdog.hpp>
+#include <robot_cleaning_interfaces/map_identity.hpp>
 #include <robot_cleaning_interfaces/msg/coverage_status.hpp>
 #include <robot_cleaning_interfaces/msg/localization_health.hpp>
 #include <robot_cleaning_interfaces/srv/begin_coverage.hpp>
@@ -96,6 +97,7 @@ public:
     }
 
     const auto latched = rclcpp::QoS(1).transient_local();
+    map_id_pub_ = create_publisher<std_msgs::msg::String>("cleaning/planner_map_id", latched);
     map_sub_ = create_subscription<Grid>(
       "map", latched, [this](Grid::ConstSharedPtr grid) {on_map(std::move(grid));});
     costmap_sub_ = create_subscription<Grid>(
@@ -141,19 +143,26 @@ public:
 private:
   void on_map(Grid::ConstSharedPtr grid)
   {
-    {
-      std::scoped_lock lock(map_mutex_);
-      map_ = grid;
-    }
-    // The manager uses discovery of both services to leave WAITING_MAP.
-    // Map callbacks are serialized by the default mutually exclusive group.
-    if (begin_) {
-      return;
-    }
+    std_msgs::msg::String version;
     try {
       adapt(*grid);
+      version.data = robot_cleaning_interfaces::map_identity(*grid);
     } catch (const std::invalid_argument & error) {
       RCLCPP_WARN(get_logger(), "Waiting for a valid map: %s", error.what());
+    }
+    {
+      std::scoped_lock lock(map_mutex_);
+      // Preserve the snapshot on identical republications. A changed or invalid
+      // map invalidates both in-flight plans and tracking until the next Begin.
+      if (map_id_ != version.data) {
+        map_id_ = version.data;
+        map_ = map_id_.empty() ? nullptr : std::move(grid);
+        grid_.reset();
+        tracking_map_.reset();
+      }
+    }
+    map_id_pub_->publish(version);
+    if (version.data.empty() || begin_) {
       return;
     }
 
@@ -169,11 +178,15 @@ private:
       });
   }
 
-  Grid::ConstSharedPtr map() const
+  Grid::ConstSharedPtr map(const std::string & expected_id, std::string & actual_id) const
   {
     std::scoped_lock lock(map_mutex_);
+    actual_id = map_id_;
     if (!map_) {
       throw std::runtime_error("No occupancy grid yet");
+    }
+    if (expected_id.empty() || expected_id != actual_id) {
+      throw std::invalid_argument("Requested map does not match the planner map");
     }
     return map_;
   }
@@ -329,7 +342,7 @@ private:
   void plan_route(const Plan::Request & request, Plan::Response & response)
   {
     try {
-      const auto source = map();
+      const auto source = map(request.map_id, response.map_id);
       auto grid = adapt(*source);
       if (request.start.header.frame_id != source->header.frame_id) {
         throw std::invalid_argument("Start pose is not in the map frame");
@@ -457,6 +470,13 @@ private:
         pose.pose.orientation.w = std::cos(yaw / 2);
         response.path.poses.push_back(pose);
       }
+      // Planning runs in a separate callback group and may outlive its map.
+      std::scoped_lock lock(map_mutex_);
+      if (source != map_) {
+        response.map_id = map_id_;
+        response.path.poses.clear();
+        throw std::runtime_error("Map changed during coverage planning");
+      }
       response.success = request.gap_fill || !points.empty();
       response.reason = points.empty() ? "No reachable target after geometry and failure exclusions" :
         (planning_algorithm_ == "baseline" ?
@@ -476,7 +496,7 @@ private:
   void begin_tracking(const Begin::Request & request, Begin::Response & response)
   {
     try {
-      const auto source = map();
+      const auto source = map(request.map_id, response.map_id);
       auto grid = adapt(*source);
       if (request.start.header.frame_id != source->header.frame_id) {
         throw std::invalid_argument("Start pose is not in the map frame");
@@ -570,6 +590,7 @@ private:
   {
     Status msg;
     msg.task_id = task_id_;
+    msg.map_id = map_id_;
     msg.covered.header = tracking_map_->header;
     msg.covered.header.stamp = now();
     msg.covered.info = tracking_map_->info;
@@ -597,6 +618,7 @@ private:
   std::string odom_frame_;
   mutable std::mutex map_mutex_;
   Grid::ConstSharedPtr map_;
+  std::string map_id_;
   Grid::ConstSharedPtr costmap_;
   Grid::ConstSharedPtr local_costmap_;
   Grid::ConstSharedPtr tracking_map_;
@@ -619,6 +641,7 @@ private:
   rclcpp::Subscription<Grid>::SharedPtr local_costmap_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr state_sub_;
   rclcpp::Subscription<LocalizationHealth>::SharedPtr localization_sub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr map_id_pub_;
   rclcpp::Publisher<Status>::SharedPtr status_pub_;
   rclcpp::Publisher<Grid>::SharedPtr grid_pub_;
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr plan_pub_;

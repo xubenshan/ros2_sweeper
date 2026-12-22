@@ -34,6 +34,7 @@ robot_cleaning_interfaces::srv::PlanCoverage::Request PlanningRequestBuilder::bu
   const PlanningRequestContext & context) const
 {
   robot_cleaning_interfaces::srv::PlanCoverage::Request request;
+  request.map_id = context.map_id;
   request.regions = context.regions;
   request.start = context.start;
   request.gap_fill = context.gap_fill;

@@ -20,6 +20,7 @@ struct PlanningRequestOptions
 
 struct PlanningRequestContext
 {
+  std::string map_id;
   std::vector<std::string> regions;
   geometry_msgs::msg::PoseStamped start;
   bool gap_fill{false};

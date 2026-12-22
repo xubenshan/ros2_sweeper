@@ -29,6 +29,7 @@
 #include <nav_msgs/msg/path.hpp>
 #include <robot_cleaning_interfaces/action/clean_task.hpp>
 #include <robot_cleaning_interfaces/localization_watchdog.hpp>
+#include <robot_cleaning_interfaces/map_identity.hpp>
 #include <robot_cleaning_interfaces/msg/cleaning_event.hpp>
 #include <robot_cleaning_interfaces/msg/coverage_status.hpp>
 #include <robot_cleaning_interfaces/msg/localization_health.hpp>
@@ -65,27 +66,6 @@ constexpr double kCoveredSweepSkipRatio = 0.85;
 constexpr double kMaximumCostmapAgeS = 2.0;
 constexpr double kMaximumFutureClockSkewS = 0.10;
 constexpr int kNav2InscribedCost = 99;
-
-std::string map_identity(const nav_msgs::msg::OccupancyGrid & map)
-{
-  uint64_t hash = 14695981039346656037ULL;
-  const auto mix = [&hash](uint8_t value) {
-      hash = (hash ^ value) * 1099511628211ULL;
-    };
-  const auto & origin = map.info.origin;
-  std::ostringstream geometry;
-  geometry.precision(17);
-  geometry << map.header.frame_id << ' ' << map.info.width << ' ' << map.info.height << ' '
-           << map.info.resolution << ' ' << origin.position.x << ' ' << origin.position.y << ' '
-           << origin.orientation.z << ' ' << origin.orientation.w;
-  for (auto value : geometry.str()) {
-    mix(static_cast<uint8_t>(value));
-  }
-  for (auto value : map.data) {
-    mix(static_cast<uint8_t>(value));
-  }
-  return std::to_string(hash);
-}
 }  // namespace
 
 class CleaningTaskManager : public rclcpp::Node
@@ -222,9 +202,16 @@ public:
     if (use_planner_) {
       plan_ = create_client<Plan>("cleaning/plan_coverage");
       begin_ = create_client<Begin>("cleaning/begin_coverage");
+      planner_map_sub_ = create_subscription<std_msgs::msg::String>(
+        "cleaning/planner_map_id", latched, [this](std_msgs::msg::String::ConstSharedPtr id) {
+          planner_map_id_ = id->data;
+          check_task_map();
+        });
       coverage_sub_ = create_subscription<Coverage>(
         "cleaning/coverage_status", latched, [this](Coverage::ConstSharedPtr update) {
-          if (task_ && localization_watchdog_.ready() && update->task_id == current_.task_id) {
+          if (task_ && localization_watchdog_.ready() && update->task_id == current_.task_id &&
+            !current_.map_id.empty() && update->map_id == current_.map_id)
+          {
             coverage_grid_ = update->covered;
             current_.covered = update->covered.data;
             current_.coverage = update->coverage;
@@ -280,16 +267,9 @@ public:
       });
     map_sub_ = create_subscription<nav_msgs::msg::OccupancyGrid>(
       "map", latched, [this](nav_msgs::msg::OccupancyGrid::ConstSharedPtr map) {
-        if (map->info.width && map->info.height &&
-          map->data.size() == static_cast<std::size_t>(map->info.width) * map->info.height)
-        {
-          map_id_ = map_identity(*map);
-          if (task_ && !task_->is_canceling() && !shutting_down_ &&
-            !current_.map_id.empty() && current_.map_id != map_id_)
-          {
-            stop_for_failure("Map changed during task");
-          }
-        }
+        map_id_ = map->header.frame_id == map_frame_ && WaypointGuard::has_grid_geometry(*map) ?
+          robot_cleaning_interfaces::map_identity(*map) : std::string{};
+        check_task_map();
       });
     odom_sub_ = create_subscription<nav_msgs::msg::Odometry>(
       "odom", rclcpp::SensorDataQoS(), [this](nav_msgs::msg::Odometry::ConstSharedPtr odom) {
@@ -431,6 +411,22 @@ public:
 
 private:
   TaskState state() const noexcept {return state_machine_.state();}
+
+  bool maps_ready() const
+  {
+    return !map_id_.empty() && (!use_planner_ || planner_map_id_ == map_id_);
+  }
+
+  void check_task_map()
+  {
+    // Before prepare() either subscriber may get the new map first. After
+    // prepare() the checkpoint and every waypoint belong to one fixed map.
+    if (task_ && !task_->is_canceling() && !shutting_down_ && !current_.map_id.empty() &&
+      (current_.map_id != map_id_ || !maps_ready()))
+    {
+      stop_for_failure("Map changed during task");
+    }
+  }
 
   void record_event(
     const std::string & code, std::uint8_t severity, const std::string & message,
@@ -645,6 +641,7 @@ private:
       }
       if (use_planner_) {
         auto request = std::make_shared<Begin::Request>();
+        request->map_id = current_.map_id;
         request->task_id = current_.task_id;
         request->regions = current_.regions;
         request->start = *position();
@@ -658,7 +655,9 @@ private:
             }
             planning_in_flight_ = false;
             const auto response = future.get();
-            if (!response->success) {
+            if (response->map_id != current_.map_id) {
+              finish(TaskState::failed, "Map changed during task");
+            } else if (!response->success) {
               finish(TaskState::failed, response->reason);
             } else if (current_.path.empty()) {
               request_plan(false);
@@ -708,6 +707,7 @@ private:
     plan_deadline_ = std::chrono::steady_clock::now() + planning_timeout_;
     planning_in_flight_ = true;
     PlanningRequestContext context;
+    context.map_id = current_.map_id;
     context.regions = current_.regions;
     context.start = *pose;
     context.gap_fill = gap;
@@ -742,6 +742,10 @@ private:
           return;
         }
         const auto response = future.get();
+        if (response->map_id != current_.map_id) {
+          finish(TaskState::failed, "Map changed during task");
+          return;
+        }
         if (!response->success || response->path.poses.empty()) {
           if (should_retry_gap_plan_without_exclusions(
               gap, ignore_goal_exclusions, exclusion_count != 0))
@@ -1058,18 +1062,21 @@ private:
     }
     feedback();
     if (state() == TaskState::waiting_map) {
-      if (localization_watchdog_.ready() && !map_id_.empty() && nav_.ready() &&
+      if (localization_watchdog_.ready() && maps_ready() && nav_.ready() &&
         (!use_planner_ || (begin_->service_is_ready() && plan_->service_is_ready() && position())))
       {
         prepare();
       } else {
         RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 5000,
-          "Waiting: localization=%d map=%d nav=%d planner=%d tracker=%d tf=%d",
+          "Waiting: localization=%d map=%d maps_ready=%d nav=%d planner=%d tracker=%d tf=%d",
           localization_watchdog_.ready(),
-          !map_id_.empty(), nav_.ready(), use_planner_ && plan_->service_is_ready(),
+          !map_id_.empty(), maps_ready(), nav_.ready(), use_planner_ && plan_->service_is_ready(),
           use_planner_ && begin_->service_is_ready(), static_cast<bool>(position()));
         if (std::chrono::steady_clock::now() - started_ > startup_timeout_) {
-          finish(TaskState::failed, "Localization, map, Nav2, planner, tracker, or map-frame pose unavailable");
+          const bool mismatch = use_planner_ && !map_id_.empty() &&
+            !planner_map_id_.empty() && planner_map_id_ != map_id_;
+          finish(TaskState::failed, mismatch ? "Manager and planner maps did not synchronize" :
+            "Localization, map, Nav2, planner, tracker, or map-frame pose unavailable");
         }
       }
       return;
@@ -1501,6 +1508,7 @@ private:
   std::vector<geometry_msgs::msg::Point> deferred_gap_goals_;
   rclcpp::Client<Plan>::SharedPtr plan_;
   rclcpp::Client<Begin>::SharedPtr begin_;
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr planner_map_sub_;
   rclcpp::Subscription<Coverage>::SharedPtr coverage_sub_;
   std::chrono::steady_clock::time_point plan_deadline_;
   std::vector<std::string> names_;
@@ -1510,6 +1518,7 @@ private:
   Checkpoint current_;
   TaskStateMachine state_machine_;
   std::string map_id_;
+  std::string planner_map_id_;
   std::string last_failure_;
   std::string checkpoint_error_;
   std::string stop_reason_;
