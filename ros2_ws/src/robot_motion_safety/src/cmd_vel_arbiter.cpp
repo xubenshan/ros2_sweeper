@@ -50,7 +50,9 @@ public:
     state_sub_ = create_subscription<std_msgs::msg::String>(
       "cleaning/state", latched, [this](std_msgs::msg::String::ConstSharedPtr msg) {
         state_ = msg->data;
-        if (state_ == "PAUSED" || state_ == "CANCELING") {
+        if (state_ == "PAUSED" || state_ == "CANCELING" ||
+          state_ == "STOPPING" || state_ == "FAILED")
+        {
           manual_ = Source::none;
         }
       });
@@ -82,8 +84,8 @@ public:
     estop_service_ = create_service<SetBool>("motion/estop", [this](
         SetBool::Request::SharedPtr request, SetBool::Response::SharedPtr reply)
       {
-        if (estop_ && !request->data) {
-          // Require a fresh task state before restoring automatic motion.
+        if (estop_ && !request->data && (state_ == "RUNNING" || state_ == "RECOVERING")) {
+          // Drop stale drive authority, but preserve PAUSED and STOPPING interlocks.
           state_.clear();
         }
         estop_ = request->data;

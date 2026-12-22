@@ -16,6 +16,16 @@ TEST(SafetyPolicy, AuthorityAndEmergencyStop)
   EXPECT_EQ(authorized("RUNNING", Source::nav, true, false, true), Source::none);
 }
 
+TEST(SafetyPolicy, FaultStopOverridesExplicitSourceSelection)
+{
+  for (const auto source : {Source::none, Source::nav, Source::edge, Source::teleop}) {
+    EXPECT_EQ(authorized("STOPPING", source, true, false, false), Source::none);
+  }
+  EXPECT_EQ(authorized("PAUSED", Source::nav, true, false, false), Source::none);
+  EXPECT_EQ(authorized("CANCELING", Source::nav, true, false, false), Source::none);
+  EXPECT_EQ(authorized("IDLE", Source::nav, false, false, false), Source::nav);
+}
+
 TEST(SafetyPolicy, BoundsAndContact)
 {
   geometry_msgs::msg::Twist command;

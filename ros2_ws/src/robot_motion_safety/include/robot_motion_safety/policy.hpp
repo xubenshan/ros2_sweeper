@@ -13,7 +13,7 @@ enum class Source {none, nav, edge, recovery, teleop};
 inline Source authorized(
   const std::string & state, Source requested, bool heartbeat, bool estop, bool contact)
 {
-  if (estop) {
+  if (estop || state == "STOPPING" || state == "CANCELING") {
     return Source::none;
   }
   if (heartbeat && state == "RECOVERING") {
@@ -25,7 +25,7 @@ inline Source authorized(
   if (requested == Source::teleop || requested == Source::edge) {
     return requested;
   }
-  if (requested == Source::nav || (heartbeat && state == "RUNNING")) {
+  if ((requested == Source::nav && state != "PAUSED") || (heartbeat && state == "RUNNING")) {
     return Source::nav;
   }
   return Source::none;

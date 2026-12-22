@@ -39,6 +39,7 @@
    - 通过 `WaypointBatcher` 按转向角、段长、点距与实时全局/局部代价地图将连续直线/缓弯航点合批，交由 Nav2 `NavigateThroughPoses` 连续跟踪；在急弯处单点切分，批次遇障时自动回退至单点 `NavigateToPose` + `WaypointGuard` 局部避让，并依托 `number_of_poses_remaining` 幂等提交中途进度。
    - 对任务与导航请求引入**代次（generation / sequence）校验**，隔离过期异步回调；支持暂停/恢复、取消、自定义 `SIGINT`/`SIGTERM` 优雅关机、Nav2 拒绝取消/失联兜底（`cancel_unconfirmed`），以及基于 `.tmp` + `rename` 原子落盘与地图哈希校验的检查点续扫。
    - 通过 `PauseOwnership` 明确划分定位异常暂停、人工暂停与急停的所有权边界。
+   - 任务使用的地图发生变化时，立即撤销运动授权，再等待 Nav2 取消导航。即使 Nav2 拒绝取消，也不会继续执行旧地图上的航点。
 2. **覆盖路径规划与 2-opt 补扫优化**（`robot_coverage_planner`）
    - 基于 `OccupancyGrid`、机器人净空和清扫宽度生成多方向/相位/斜率候选清扫带，结合 Wavefront BFS 连通可达性、射线拉直与面向端点的 2-opt/relocate 顺序优化生成主清扫路线。
    - 运行时依据 TF 位姿持续更新覆盖网格，识别剩余漏扫区域并规划动态补扫；`optimize_gap_tour()` 基于真实 Wavefront 距离对补扫目标做 2-opt/relocate 重排，跳过沿途已顺带清扫的目标并在达标处提前截断。
@@ -47,6 +48,7 @@
 3. **定位健康监控与静止恢复**（`localization_health_monitor`）
    - 结合 AMCL XY 协方差、TF 连通性与运动时数据新鲜度，通过迟滞阈值与稳定保持窗口判定 `HEALTHY` / `DEGRADED` / `LOST`。
    - 定位丢失时立即暂停导航、停止恢复动作、保存检查点并冻结覆盖率与里程统计；确认停车静止后限频请求 AMCL `request_nomotion_update`，待重新获得低协方差新鲜定位证据并通过稳定窗口后自动续扫。
+   - 任务管理器和覆盖规划器分别使用单调时钟监测 10 Hz 的 `/cleaning/localization_health`。连续 1 秒未收到消息时暂停清扫、保存进度并冻结统计。断流后需连续收到 2 秒 `HEALTHY` 消息，只有因定位问题暂停的任务可以自动恢复。
 4. **运动安全仲裁**（`robot_motion_safety`）
    - 集中仲裁导航（`/motion/nav`）、沿边、恢复和遥控速度输入，支持急停锁存、左右碰撞开关前向锁死、速度限幅以及主控心跳看门狗。
 5. **单一几何真源与结构化可观测性**
@@ -107,10 +109,11 @@ Gazebo Ground Truth -> Coverage Meter -> 自动化回归与实验报告
 
 ### 1. 单元测试与故障注入
 
-- **核心 5 包单元测试（`colcon test`）**：**`91 tests, 0 errors, 0 failures, 0 skipped`**（含 76 项 GTest/Pytest 具体测试与 15 项 CTest 套件入口），覆盖状态机转换、检查点原子持久化、航点合批、航点保护、定位迟滞判定、暂停所有权、覆盖规划与 2-opt 补扫重排、速度安全策略及几何一致性校验。
+- **核心 5 包单元测试（`colcon test`）**：**`95 tests, 0 errors, 0 failures, 0 skipped`**（含 80 项 GTest/Pytest 具体测试与 15 项 CTest 套件入口），覆盖状态机转换、检查点原子持久化、航点合批、航点保护、定位迟滞判定、健康消息超时、暂停所有权、覆盖规划与 2-opt 补扫重排、速度安全策略及几何一致性校验。
 - **任务急停（[`verify_estop.py`](scripts/verify_estop.py)）**：等待地图或规划时触发急停，任务保持暂停。地图到达、路线返回、解除急停或定位恢复均不会自动启动导航。解除急停后，需等待在途规划完成，再调用 `/cleaning/resume` 手动恢复。
 - **运动安全仲裁（`verify_motion_safety.py`）**：急停响应 **`1.23 ms`**，看门狗超时停车 **`0.311 s`**，源切换、碰撞制动、恢复暂停与心跳丢失停车全部通过。
-- **取消拒收兜底（`verify_cancel_timeout.py`）**：Nav2 拒绝取消后 **`8.004 s`** 自动撤销运动授权并以 `ABORTED` 终止，未下发后续航点。
+- [**定位监控失联测试**](scripts/verify_estop.py)分别在任务运行中、人工暂停时和解除急停后中断健康消息，验证速度归零、覆盖冻结、检查点保存和恢复条件。单条健康消息无法恢复运动。
+- [**取消拒收测试**](scripts/verify_cancel_timeout.py)模拟 Nav2 拒绝取消并持续发送非零速度。人工暂停或地图变化后，要求仲裁器在 200 ms 内输出零速度并保持到任务结束。取消确认超时为 8 秒，超时后任务以 `ABORTED` 终止。
 - **动态阻塞重规划（`verify_coverage_replan.py`）**：默认模式、`--defer-blocked` 与 `--during-gap --local-costmap` 全部通过。
 
 ### 2. Gazebo 五场景端到端实测

@@ -14,6 +14,7 @@
 #include <nav_msgs/msg/path.hpp>
 #include <rclcpp/create_timer.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <robot_cleaning_interfaces/localization_watchdog.hpp>
 #include <robot_cleaning_interfaces/msg/coverage_status.hpp>
 #include <robot_cleaning_interfaces/msg/localization_health.hpp>
 #include <robot_cleaning_interfaces/srv/begin_coverage.hpp>
@@ -119,13 +120,13 @@ public:
         running_ = state->data == "RUNNING";
       });
     localization_sub_ = create_subscription<LocalizationHealth>(
-      "cleaning/localization_health", latched,
+      "cleaning/localization_health", rclcpp::QoS(1),
       [this](LocalizationHealth::ConstSharedPtr health) {
-        if (!health->healthy) {
+        localization_watchdog_.observe(*health);
+        if (!localization_watchdog_.ready()) {
           previous_.reset();
           previous_cell_.reset();
         }
-        localization_healthy_ = health->healthy;
       });
     status_pub_ = create_publisher<Status>("cleaning/coverage_status", latched);
     grid_pub_ = create_publisher<Grid>("cleaning/covered_grid", latched);
@@ -493,7 +494,13 @@ private:
 
   void sample()
   {
-    if (!grid_ || !running_ || !localization_healthy_) {
+    if (!localization_watchdog_.ready()) {
+      // Never bridge a localization outage with a spurious distance sample.
+      previous_.reset();
+      previous_cell_.reset();
+      return;
+    }
+    if (!grid_ || !running_) {
       return;
     }
     try {
@@ -585,7 +592,7 @@ private:
   std::size_t total_{0};
   double distance_{0};
   bool running_{false};
-  bool localization_healthy_{false};
+  robot_cleaning_interfaces::LocalizationWatchdog localization_watchdog_;
   tf2_ros::Buffer tf_;
   tf2_ros::TransformListener listener_;
   rclcpp::CallbackGroup::SharedPtr plan_group_;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "robot_cleaning_manager/localization_health.hpp"
+#include <robot_cleaning_interfaces/localization_watchdog.hpp>
 
 #include <chrono>
 #include <limits>
@@ -7,6 +8,8 @@
 #include <gtest/gtest.h>
 
 using namespace std::chrono_literals;
+using robot_cleaning_interfaces::LocalizationWatchdog;
+using robot_cleaning_interfaces::msg::LocalizationHealth;
 using robot_cleaning_manager::LocalizationHealthConfig;
 using robot_cleaning_manager::LocalizationHealthEvaluator;
 using robot_cleaning_manager::LocalizationObservation;
@@ -29,6 +32,77 @@ TEST(LocalizationHealth, WaitsForInitialData)
   const auto decision = evaluator.update({}, LocalizationHealthEvaluator::TimePoint{});
   EXPECT_EQ(decision.state, LocalizationState::unknown);
   EXPECT_FALSE(decision.operational);
+}
+
+TEST(LocalizationWatchdog, LateMessageCannotHideAnOutageBetweenTimerTicks)
+{
+  LocalizationWatchdog stream;
+  LocalizationHealth message;
+  message.state = LocalizationHealth::HEALTHY;
+  message.healthy = true;
+  const auto start = LocalizationWatchdog::TimePoint{};
+  EXPECT_FALSE(stream.ready(start));
+  stream.observe(message, start);
+  EXPECT_TRUE(stream.ready(start));
+  EXPECT_FALSE(stream.interrupted(start + 999ms));
+  EXPECT_TRUE(stream.interrupted(start + 1s));
+  stream.observe(message, start + 1050ms);
+  EXPECT_TRUE(stream.interrupted(start + 1050ms));
+  for (int i = 1; i < 20; ++i) {
+    const auto now = start + 1050ms + i * 100ms;
+    stream.observe(message, now);
+    EXPECT_TRUE(stream.interrupted(now));
+  }
+  stream.observe(message, start + 3050ms);
+  EXPECT_TRUE(stream.ready(start + 3050ms));
+}
+
+TEST(LocalizationWatchdog, DistinguishesMonitorRestartFromNormalHealthTransitions)
+{
+  LocalizationWatchdog stream;
+  LocalizationHealth message;
+  const auto start = LocalizationWatchdog::TimePoint{};
+  message.state = LocalizationHealth::HEALTHY;
+  message.healthy = true;
+  stream.observe(message, start);
+  message.state = LocalizationHealth::DEGRADED;
+  stream.observe(message, start + 100ms);
+  EXPECT_TRUE(stream.ready(start + 100ms));
+  message.state = LocalizationHealth::LOST;
+  message.healthy = false;
+  stream.observe(message, start + 200ms);
+  EXPECT_FALSE(stream.ready(start + 200ms));
+  EXPECT_FALSE(stream.interrupted(start + 200ms));
+  message.state = LocalizationHealth::HEALTHY;
+  message.healthy = true;
+  stream.observe(message, start + 300ms);
+  EXPECT_TRUE(stream.ready(start + 300ms));
+  stream.observe(LocalizationHealth{}, start + 400ms);
+  EXPECT_TRUE(stream.interrupted(start + 400ms));
+  stream.observe(message, start + 500ms);
+  EXPECT_FALSE(stream.ready(start + 500ms));
+}
+
+TEST(LocalizationWatchdog, NewGapOrDegradationRestartsStabilityWindow)
+{
+  LocalizationWatchdog stream;
+  LocalizationHealth message;
+  message.state = LocalizationHealth::HEALTHY;
+  message.healthy = true;
+  const auto start = LocalizationWatchdog::TimePoint{};
+  for (int i : {0, 10, 15, 25, 30, 35}) {
+    stream.observe(message, start + i * 100ms);
+  }
+  EXPECT_TRUE(stream.interrupted(start + 3500ms));
+  message.state = LocalizationHealth::DEGRADED;  // Still operational, but not stable.
+  stream.observe(message, start + 4s);
+  message.state = LocalizationHealth::HEALTHY;
+  for (int i = 45; i < 65; i += 5) {
+    stream.observe(message, start + i * 100ms);
+    EXPECT_TRUE(stream.interrupted(start + i * 100ms));
+  }
+  stream.observe(message, start + 6500ms);
+  EXPECT_FALSE(stream.interrupted(start + 6500ms));
 }
 
 TEST(LocalizationHealth, InitialDegradationIsNotOperational)

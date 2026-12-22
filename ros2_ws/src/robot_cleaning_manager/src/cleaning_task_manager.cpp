@@ -28,6 +28,7 @@
 #include <nav_msgs/msg/odometry.hpp>
 #include <nav_msgs/msg/path.hpp>
 #include <robot_cleaning_interfaces/action/clean_task.hpp>
+#include <robot_cleaning_interfaces/localization_watchdog.hpp>
 #include <robot_cleaning_interfaces/msg/cleaning_event.hpp>
 #include <robot_cleaning_interfaces/msg/coverage_status.hpp>
 #include <robot_cleaning_interfaces/msg/localization_health.hpp>
@@ -222,7 +223,7 @@ public:
       begin_ = create_client<Begin>("cleaning/begin_coverage");
       coverage_sub_ = create_subscription<Coverage>(
         "cleaning/coverage_status", latched, [this](Coverage::ConstSharedPtr update) {
-          if (task_ && localization_healthy_ && update->task_id == current_.task_id) {
+          if (task_ && localization_watchdog_.ready() && update->task_id == current_.task_id) {
             coverage_grid_ = update->covered;
             current_.covered = update->covered.data;
             current_.coverage = update->coverage;
@@ -264,22 +265,41 @@ public:
         response->success = true;
         response->message = "events returned newest first";
       });
+    // Only live samples can establish readiness after the manager starts.
     localization_sub_ = create_subscription<LocalizationHealth>(
-      "cleaning/localization_health", latched,
-      [this](LocalizationHealth::ConstSharedPtr health) {on_localization_health(*health);});
+      "cleaning/localization_health", rclcpp::QoS(1),
+      [this](LocalizationHealth::ConstSharedPtr health) {
+        const bool was_healthy = localization_watchdog_.ready();
+        localization_watchdog_.observe(*health);
+        if (localization_watchdog_.interrupted()) {
+          on_localization_timeout();
+        } else {
+          on_localization_health(*health, was_healthy);
+        }
+      });
     map_sub_ = create_subscription<nav_msgs::msg::OccupancyGrid>(
       "map", latched, [this](nav_msgs::msg::OccupancyGrid::ConstSharedPtr map) {
         if (map->info.width && map->info.height &&
           map->data.size() == static_cast<std::size_t>(map->info.width) * map->info.height)
         {
           map_id_ = map_identity(*map);
+          if (task_ && !task_->is_canceling() && !shutting_down_ &&
+            !current_.map_id.empty() && current_.map_id != map_id_)
+          {
+            stop_for_failure("Map changed during task");
+          }
         }
       });
     odom_sub_ = create_subscription<nav_msgs::msg::Odometry>(
       "odom", rclcpp::SensorDataQoS(), [this](nav_msgs::msg::Odometry::ConstSharedPtr odom) {
+        if (use_planner_ || !task_ || !localization_watchdog_.ready() ||
+          state() != TaskState::running)
+        {
+          previous_.reset();
+          return;
+        }
         const auto & p = odom->pose.pose.position;
-        if (!use_planner_ && previous_ && task_ && localization_healthy_ &&
-          state() == TaskState::running) {
+        if (previous_) {
           const double step = std::hypot(p.x - previous_->x, p.y - previous_->y);
           if (step < kMaximumOdomSampleM) {
             current_.distance += step;
@@ -318,7 +338,7 @@ public:
           started_ = std::chrono::steady_clock::now();
           reply->message = "Resuming startup checks";
         } else {
-          if (!nav_.ready() || !localization_healthy_) {
+          if (!nav_.ready() || !localization_watchdog_.ready()) {
             reply->message = "Wait for healthy localization and navigation readiness";
             return;
           }
@@ -435,14 +455,23 @@ private:
     event_pub_->publish(event_log_.append(std::move(event)));
   }
 
-  void on_localization_health(const LocalizationHealth & health)
+  void on_localization_timeout()
+  {
+    if (localization_state_ == LocalizationHealth::LOST) {
+      return;
+    }
+    LocalizationHealth lost;
+    lost.state = LocalizationHealth::LOST;
+    lost.reason = "Localization health stream interrupted";
+    on_localization_health(lost, false);
+  }
+
+  void on_localization_health(const LocalizationHealth & health, bool was_healthy)
   {
     const bool first = !localization_seen_;
-    const bool was_healthy = localization_healthy_;
     const auto previous_health_state = localization_state_;
     localization_seen_ = true;
     localization_state_ = health.state;
-    localization_healthy_ = health.healthy;
     localization_reason_ = health.reason;
 
     if (first) {
@@ -745,7 +774,7 @@ private:
         "Route saved after emergency stop; waiting for manual resume");
       return;
     }
-    if (!localization_healthy_) {
+    if (!localization_watchdog_.ready()) {
       pause_ownership_.set(PauseOwner::localization);
       active_pub_->publish(std_msgs::msg::Bool{});
       if (state() != TaskState::paused) {
@@ -943,8 +972,28 @@ private:
     return adjusted;
   }
 
+  void stop_for_failure(const std::string & reason)
+  {
+    if (state() == TaskState::stopping) {
+      return;
+    }
+    if (!nav_.busy()) {
+      finish(TaskState::failed, reason);
+      return;
+    }
+    // Revoke motion before waiting for a possibly unresponsive action server.
+    stop_reason_ = reason;
+    transition_to(TaskState::stopping, reason);
+    active_pub_->publish(std_msgs::msg::Bool{});
+    stop_recovery();
+    nav_.cancel();
+  }
+
   void tick()
   {
+    if (!shutting_down_ && localization_watchdog_.interrupted()) {
+      on_localization_timeout();
+    }
     nav_.poll(timeout_, current_.pass > 0 ? gap_progress_timeout_ : progress_timeout_);
     if (!shutting_down_) {
       heartbeat_->publish(std_msgs::msg::Empty{});
@@ -974,27 +1023,20 @@ private:
       }
       return;
     }
-    if (!checkpoint_error_.empty() ||
-      (!current_.map_id.empty() && current_.map_id != map_id_))
-    {
-      if (nav_.busy()) {
-        nav_.cancel();
-      } else {
-        finish(TaskState::failed,
-          checkpoint_error_.empty() ? "Map changed during task" : checkpoint_error_);
-      }
+    if (!checkpoint_error_.empty() && state() != TaskState::stopping) {
+      stop_for_failure(checkpoint_error_);
       return;
     }
     feedback();
     if (state() == TaskState::waiting_map) {
-      if (localization_healthy_ && !map_id_.empty() && nav_.ready() &&
+      if (localization_watchdog_.ready() && !map_id_.empty() && nav_.ready() &&
         (!use_planner_ || (begin_->service_is_ready() && plan_->service_is_ready() && position())))
       {
         prepare();
       } else {
         RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 5000,
           "Waiting: localization=%d map=%d nav=%d planner=%d tracker=%d tf=%d",
-          localization_healthy_,
+          localization_watchdog_.ready(),
           !map_id_.empty(), nav_.ready(), use_planner_ && plan_->service_is_ready(),
           use_planner_ && begin_->service_is_ready(), static_cast<bool>(position()));
         if (std::chrono::steady_clock::now() - started_ > startup_timeout_) {
@@ -1025,7 +1067,8 @@ private:
         return;
       }
       if (pause_ownership_.should_auto_resume(
-          true, localization_healthy_, planning_in_flight_, !nav_.busy(), nav_.ready(), estopped_))
+          true, localization_watchdog_.ready(), planning_in_flight_, !nav_.busy(), nav_.ready(),
+          estopped_))
       {
         pause_ownership_.clear();
         std_msgs::msg::Bool active;
@@ -1193,6 +1236,9 @@ private:
           return;
         }
         if (status == NavigationExecutor::Status::cancel_unconfirmed) {
+          if (state() == TaskState::stopping || task_->is_canceling()) {
+            return;  // Keep the original fault or explicit task cancellation.
+          }
           stop_reason_ = "Nav2 did not acknowledge cancel; motion authority revoked";
           stop_recovery();
           transition_to(TaskState::stopping, "navigation cancel was not acknowledged");
@@ -1438,8 +1484,8 @@ private:
   bool reserved_{false};
   bool shutting_down_{false};
   bool estopped_{false};
+  robot_cleaning_interfaces::LocalizationWatchdog localization_watchdog_;
   bool localization_seen_{false};
-  bool localization_healthy_{false};
   PauseOwnership pause_ownership_;
   bool planning_in_flight_{false};
   std::uint8_t localization_state_{LocalizationHealth::UNKNOWN};
