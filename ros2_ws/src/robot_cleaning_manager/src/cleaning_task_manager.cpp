@@ -66,6 +66,13 @@ constexpr double kCoveredSweepSkipRatio = 0.85;
 constexpr double kMaximumCostmapAgeS = 2.0;
 constexpr double kMaximumFutureClockSkewS = 0.10;
 constexpr int kNav2InscribedCost = 99;
+
+struct CollisionRecovery
+{
+  RecoveryExecutor motion;
+  std::size_t goal_end;  // Exclusive end of the interrupted Nav2 goal, before cancellation.
+  std::optional<std::chrono::steady_clock::time_point> started_at;
+};
 }  // namespace
 
 class CleaningTaskManager : public rclcpp::Node
@@ -162,14 +169,17 @@ public:
       "motion/contact", latched, [this](std_msgs::msg::String::ConstSharedPtr msg) {
         contact_ = msg->data;
         if (task_ && state() == TaskState::running && contact_ != "clear" && !recovery_) {
-          recovery_.emplace(contact_);
-          recovery_start_.reset();
+          // Between goals a bumper can still require backing up, but there is no
+          // navigation failure to charge to the next waypoint.
+          const auto interrupted = nav_.has_active_goal() ? active_batch_size_ : 0u;
+          recovery_ = CollisionRecovery{
+            RecoveryExecutor(contact_), current_.next + interrupted, std::nullopt};
           record_event("COLLISION_RECOVERY", CleaningEvent::WARNING,
             "Collision detected on " + contact_);
           transition_to(TaskState::recovering, "collision detected");
           nav_.cancel();
-          RCLCPP_WARN(get_logger(), "Collision on %s, recovering waypoint %zu",
-            contact_.c_str(), current_.next);
+          RCLCPP_WARN(get_logger(), "Collision on %s, next=%zu interrupted_goals=%zu",
+            contact_.c_str(), current_.next, interrupted);
         }
       });
     estop_sub_ = create_subscription<std_msgs::msg::Bool>(
@@ -550,7 +560,8 @@ private:
   void update_motion_permission()
   {
     const bool driving = state() == TaskState::running && nav_.has_active_goal();
-    const bool recovering = state() == TaskState::recovering && recovery_start_ && !nav_.busy();
+    const bool recovering = state() == TaskState::recovering && recovery_ &&
+      recovery_->started_at && !nav_.busy();
     const bool enabled = (driving || recovering) && !shutting_down_ && !estopped_ &&
       task_ && !task_->is_canceling() && nav_.ready();
     if (motion_enabled_ == enabled) {
@@ -1305,19 +1316,23 @@ private:
 
   void run_recovery()
   {
-    if (!recovery_start_) {
-      recovery_start_ = std::chrono::steady_clock::now();
+    if (!recovery_->started_at) {
+      recovery_->started_at = std::chrono::steady_clock::now();
       update_motion_permission();
     }
-    const auto elapsed = std::chrono::steady_clock::now() - *recovery_start_;
+    const auto elapsed = std::chrono::steady_clock::now() - *recovery_->started_at;
     if (!RecoveryExecutor::done(elapsed)) {
-      recovery_cmd_->publish(recovery_->command(elapsed));
+      recovery_cmd_->publish(recovery_->motion.command(elapsed));
       return;
     }
+    // Cancellation may already have committed every waypoint in the batch.
+    const bool unfinished_goal = current_.next < recovery_->goal_end;
     stop_recovery();
     RCLCPP_INFO(get_logger(), "Recovery complete, contact=%s", contact_.c_str());
-    on_navigation_result(NavigationExecutor::Status::failed);
-    if (state() == TaskState::recovering && attempts_ == 0) {
+    if (unfinished_goal) {
+      on_navigation_result(NavigationExecutor::Status::failed);
+    }
+    if (state() == TaskState::recovering && (!unfinished_goal || attempts_ == 0)) {
       transition_to(TaskState::running, "collision recovery completed");
     }
   }
@@ -1344,7 +1359,6 @@ private:
     if (recovery_) {
       recovery_cmd_->publish(geometry_msgs::msg::Twist{});
       recovery_.reset();
-      recovery_start_.reset();
       update_motion_permission();
     }
   }
@@ -1369,10 +1383,12 @@ private:
   void on_navigation_result(NavigationExecutor::Status status)
   {
     using Status = NavigationExecutor::Status;
+    if (current_.next >= current_.path.size()) {
+      return;
+    }
     if (status == Status::succeeded) {
-      const auto advance = current_.next < current_.path.size() ?
-        std::min(std::max<std::size_t>(1, active_batch_size_), current_.path.size() - current_.next) :
-        0u;
+      const auto advance = std::min(
+        std::max<std::size_t>(1, active_batch_size_), current_.path.size() - current_.next);
       current_.completed += advance;
       current_.next += advance;
       attempts_ = 0;
@@ -1416,7 +1432,9 @@ private:
     } else {
       record_event("NAVIGATION_RETRY", CleaningEvent::WARNING, last_failure_);
       retry_after_ = std::chrono::steady_clock::now() + 1s;
-      transition_to(TaskState::recovering, "navigation retry scheduled");
+      if (state() != TaskState::recovering) {
+        transition_to(TaskState::recovering, "navigation retry scheduled");
+      }
     }
   }
 
@@ -1531,8 +1549,7 @@ private:
   std::uint8_t localization_state_{LocalizationHealth::UNKNOWN};
   std::string localization_reason_{"waiting for localization health"};
   std::string contact_{"clear"};
-  std::optional<RecoveryExecutor> recovery_;
-  std::optional<std::chrono::steady_clock::time_point> recovery_start_;
+  std::optional<CollisionRecovery> recovery_;
   rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr heartbeat_;
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr motion_pub_;
   std::optional<bool> motion_enabled_;

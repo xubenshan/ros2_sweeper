@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Check CleanTask results for empty gap plans and consecutive navigation failures."""
+"""Check CleanTask completion, navigation retries and collision recovery."""
 from copy import deepcopy
 import os
 from pathlib import Path
@@ -14,14 +14,14 @@ from lifecycle_msgs.srv import GetState
 from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import OccupancyGrid
 import rclpy
-from rclpy.action import ActionClient, ActionServer
+from rclpy.action import ActionClient, ActionServer, CancelResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.task import Future
 from robot_cleaning_interfaces.action import CleanTask
 from robot_cleaning_interfaces.msg import CoverageStatus, LocalizationHealth
 from robot_cleaning_interfaces.srv import ListCleaningEvents, PlanCoverage
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, String
 from tf2_ros import StaticTransformBroadcaster
 import yaml
 
@@ -39,6 +39,10 @@ def verify(node, directory):
     coverage = node.create_publisher(CoverageStatus, 'cleaning/coverage_status', latched)
     health = node.create_publisher(LocalizationHealth, 'cleaning/localization_health', 1)
     estop = node.create_publisher(Bool, 'motion/estop_state', latched)
+    contact = node.create_publisher(String, 'motion/contact', latched)
+    motion = []
+    node.create_subscription(Bool, 'cleaning/motion_enabled',
+                             lambda msg: motion.append(msg.data), latched)
     tasks = ActionClient(node, CleanTask, 'cleaning/task')
     events = node.create_client(ListCleaningEvents, 'cleaning/list_events')
     grid = OccupancyGrid()
@@ -75,8 +79,11 @@ def verify(node, directory):
 
     async def navigate(goal):
         outcome = Future()
-        goals.append((goal.request.pose.pose.position.x, outcome))
-        if await outcome:
+        goals.append((goal.request.pose.pose.position.x, outcome, goal))
+        success = await outcome
+        if goal.is_cancel_requested:
+            goal.canceled()
+        elif success:
             goal.succeed()
         else:
             goal.abort()
@@ -86,7 +93,8 @@ def verify(node, directory):
     node.create_service(GetState, 'bt_navigator/get_state', active)
     node.create_service(PlanCoverage, 'cleaning/plan_coverage', plan,
                         callback_group=ReentrantCallbackGroup())
-    nav = ActionServer(node, NavigateToPose, 'navigate_to_pose', navigate)
+    nav = ActionServer(node, NavigateToPose, 'navigate_to_pose', navigate,
+                       cancel_callback=lambda _: CancelResponse.ACCEPT)
 
     def result(future):
         wait(node, future.done, 8, 'service or action result')
@@ -135,7 +143,12 @@ def verify(node, directory):
                     task_id=name, map_id=map_identity(old_grid), coverage=1.0))
                 wait(node, lambda: len(feedback) >= before + 3, 2, 'stale progress ignored')
                 assert all(abs(f.coverage - ratio) < 1e-6 for f in feedback[before:])
-            goals[0][1].set_result(not retry)  # Abandon a goal to create an exclusion.
+            goals[0][1].set_result(not retry)
+            if retry:
+                # Exhaust the sweep retry to create an exclusion.
+                wait(node, lambda: len(goals) == 2, 5, 'sweep retry')
+                assert goals[1][0] == goals[0][0]
+                goals[1][1].set_result(False)
             wait(node, lambda: len(plans) == 2, 5, 'gap request')
             assert plans[1][0].gap_fill and bool(plans[1][0].excluded) == retry
             if retry:
@@ -149,12 +162,13 @@ def verify(node, directory):
                 assert result(task.cancel_goal_async()).goals_canceling
             if reachable:
                 # A valid retry must still be executed to pursue the optional margin.
+                before = len(goals)
                 plans[-1][1].set_result(initial)
-                wait(node, lambda: len(goals) == 2, 5, 'reachable gap waypoint')
+                wait(node, lambda: len(goals) > before, 5, 'reachable gap waypoint')
                 ratio = 1.0
                 coverage.publish(CoverageStatus(task_id=name, map_id=map_id, coverage=ratio))
                 wait(node, lambda: abs(feedback[-1].coverage - ratio) < 1e-6, 5, 'new progress')
-                goals[1][1].set_result(True)
+                goals[-1][1].set_result(True)
             else:
                 plans[-1][1].set_result(PlanCoverage.Response(
                     success=not error, reason='Planner error' if error else 'No reachable target'))
@@ -163,7 +177,7 @@ def verify(node, directory):
         assert response.status == expected, (name, response)
         assert response.result.success == (expected == GoalStatus.STATUS_SUCCEEDED)
         assert abs(response.result.coverage - ratio) < 1e-6
-        assert len(goals) == (0 if empty_initial else 2 if reachable else 1)
+        assert len(goals) == (0 if empty_initial else 1 + int(retry) + int(reachable))
         history = result(events.call_async(ListCleaningEvents.Request(task_id_filter=name)))
         assert history.success
         codes = [event.code for event in history.events]
@@ -189,7 +203,7 @@ def verify(node, directory):
         def next_goal(index, x):
             wait(node, lambda: len(goals) > index or outcome.done(), 5, f'goal at x={x}')
             assert not outcome.done(), outcome.result()
-            position, pending = goals[index]
+            position, pending, _ = goals[index]
             assert position == x, (index, position, x)
             return pending
 
@@ -222,11 +236,60 @@ def verify(node, directory):
         assert len(plans) == 3 and len(goals) == 6
         print(f'PASS {name}: early replan and reachable final waypoint')
 
+    def exercise_contact_recovery():
+        name = 'contact-recovery'
+        _, outcome = start_task(name, .90)
+        wait(node, lambda: contact.get_subscription_count() > 0, 5, 'bumper subscription')
+
+        def active_goal(index, x):
+            wait(node, lambda: len(goals) > index and motion and motion[-1],
+                 6, f'authorized navigation to x={x}')
+            position, pending, handle = goals[index]
+            assert position == x, (index, position, x)
+            return pending, handle
+
+        # An interrupted sweep goal must be canceled and retried exactly once.
+        plans[0][1].set_result(route(.1))
+        first, handle = active_goal(0, .1)
+        contact.publish(String(data='right'))
+        wait(node, lambda: handle.is_cancel_requested, 3, 'cancel after collision')
+        first.set_result(False)
+        contact.publish(String(data='clear'))
+        retry, _ = active_goal(1, .1)
+        retry.set_result(True)
+        wait(node, lambda: len(plans) == 2, 5, 'gap request after retry')
+        assert plans[1][0].gap_fill and not plans[1][0].excluded
+
+        plans[1][1].set_result(route(.2, .3, .4))
+        for index, x in enumerate((.2, .3, .4), start=2):
+            pending, _ = active_goal(index, x)
+            if x == .4:
+                coverage.publish(CoverageStatus(task_id=name, map_id=map_id, coverage=1.0))
+                wait(node, lambda: feedback[-1].coverage == 1.0, 3, 'target reached')
+            pending.set_result(True)
+            # The falling edge follows success, before the next dispatch or route completion.
+            wait(node, lambda: not motion[-1], 3, 'motion revoked after success')
+            if x in (.2, .4):
+                contact.publish(String(data='right'))
+                wait(node, lambda: feedback[-1].state == 'RECOVERING' and
+                     feedback[-1].completed_waypoints == index, 3, f'late contact after x={x}')
+                contact.publish(String(data='clear'))
+
+        response = result(outcome)
+        assert response.status == GoalStatus.STATUS_SUCCEEDED and response.result.success, response
+        assert response.result.completed_waypoints == 4 and response.result.failed_waypoints == 0
+        history = result(events.call_async(ListCleaningEvents.Request(task_id_filter=name)))
+        assert history.success
+        codes = [event.code for event in history.events]
+        assert codes.count('COLLISION_RECOVERY') == 3 and codes.count('NAVIGATION_RETRY') == 1
+        assert 'ILLEGAL_STATE_TRANSITION' not in codes and 'NAVIGATION_GOAL_ABANDONED' not in codes
+        print(f'PASS {name}: retried interrupted sweep, preserved next and final gap waypoints')
+
     package = 'robot_cleaning_manager'
     binary = Path(get_package_prefix(package)) / 'lib' / package / 'cleaning_task_manager_node'
     manager = subprocess.Popen([
         str(binary), '--ros-args', '-r', f'__ns:={node.get_namespace()}', '-r', '/tf_static:=tf_static',
-        '-p', 'use_coverage_planner:=true', '-p', 'navigation_retries:=0', '-p', 'max_gap_passes:=2',
+        '-p', 'use_coverage_planner:=true', '-p', 'navigation_retries:=1', '-p', 'max_gap_passes:=2',
         '-p', f'checkpoint_dir:={directory}', '-p', f'cleaning_radius:={geometry["cleaning"]["radius_m"]}',
         '-p', f'map_frame:={frames["global"]}', '-p', f'base_frame:={frames["base_footprint"]}',
     ], start_new_session=True)
@@ -245,6 +308,7 @@ def verify(node, directory):
         exercise('retry-error', .905, GoalStatus.STATUS_ABORTED, retry=True, error=True)
         exercise('cancel', .905, GoalStatus.STATUS_CANCELED, cancel=True)
         exercise_stalled_gaps()
+        exercise_contact_recovery()
         # The emergency stop remains latched after this task completes.
         exercise('paused', .905, GoalStatus.STATUS_SUCCEEDED, paused=True)
     finally:
