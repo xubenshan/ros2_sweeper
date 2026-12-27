@@ -26,7 +26,7 @@
 
 ## 如何复测
 
-使用 [adffdde](https://github.com/xubenshan/ros2_sweeper/commit/adffdde366598ca66f6315d699b4fae57121cfa9) 的源码，按[构建步骤](../../README.md#2-编译与单元测试)编译，在仓库根目录使用 Bash 运行。以下命令另建输出目录，以免覆盖原始数据。每条命令独立验收，有一轮未通过就返回 1。
+使用 [adffdde](https://github.com/xubenshan/ros2_sweeper/commit/adffdde366598ca66f6315d699b4fae57121cfa9) 的源码，按[构建步骤](../../docs/usage.md#编译与单元测试)编译，在仓库根目录使用 Bash 运行。以下命令另建输出目录，以免覆盖原始数据。每条命令独立验收，有一轮未通过就返回 1。
 
 ```bash
 out=$(mktemp -d "$PWD/results/recheck.XXXXXX")

@@ -48,7 +48,7 @@ task=dynamic-128-1798339415 state=SUCCEEDED completed=19 next=1/1
 
 ## 复测方法
 
-在 Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic 中按[构建步骤](../../README.md#2-编译与单元测试)编译。从仓库根目录使用 Bash 运行，输出写入新目录。参数沿用[上一批动态分区验收](../gap-recovery-7a194fd/report.md#复测命令)，不传 `--whole-map`。
+在 Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic 中按[构建步骤](../../docs/usage.md#编译与单元测试)编译。从仓库根目录使用 Bash 运行，输出写入新目录。参数沿用[上一批动态分区验收](../gap-recovery-7a194fd/report.md#复测命令)，不传 `--whole-map`。
 
 ```bash
 source /opt/ros/jazzy/setup.bash

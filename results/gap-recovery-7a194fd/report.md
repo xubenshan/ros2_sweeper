@@ -47,7 +47,7 @@
 
 ## 复测命令
 
-在项目根目录按 [README](../../README.md#2-编译与单元测试) 编译，使用 ROS 2 Jazzy、Gazebo Harmonic 和轮式里程计。以下 Bash 命令依次运行余量对照、双房间和客厅连续验收、其他场景验收。各批次输出到新目录。默认允许 Nav2 未就绪时重试启动一次，清扫任务启动后不重跑失败轮次。
+在项目根目录按 [运行指南](../../docs/usage.md#编译与单元测试) 编译，使用 ROS 2 Jazzy、Gazebo Harmonic 和轮式里程计。以下 Bash 命令依次运行余量对照、双房间和客厅连续验收、其他场景验收。各批次输出到新目录。默认允许 Nav2 未就绪时重试启动一次，清扫任务启动后不重跑失败轮次。
 
 ```bash
 out=$(mktemp -d "$PWD/results/gap-check.XXXXXX")
