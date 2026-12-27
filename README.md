@@ -6,46 +6,65 @@
 ![Nav2](https://img.shields.io/badge/Navigation-Nav2-0A66C2)
 ![Gazebo](https://img.shields.io/badge/Simulation-Gazebo-F58113)
 
-室内清扫机器人仿真系统，支持整图与分区清扫、动态补扫、碰撞恢复和断点续扫。
+基于 ROS 2 和 Nav2 的室内清扫机器人仿真系统，支持整图清扫和分区清扫。机器人根据栅格地图规划路线，边走边记录已覆盖区域。主扫结束后，机器人会自动返回漏扫区域进行补扫。
 
-[快速启动](#快速启动) · [系统架构图](docs/assets/system-architecture.drawio.svg) · [构建与测试](docs/usage.md) · [实验记录](results/README.md)
+在 RViz2 中可以实时查看机器人位置、规划路线和已覆盖区域。任务支持暂停和恢复，节点重启后也能从保存的进度继续清扫。
 
-## 三张地图上的整图清扫
+![Gazebo 客厅仿真与 RViz2 清扫过程](docs/assets/sweeper-demo.gif)
 
-![正式客厅、双房间和障碍岛的 Gazebo 真值轨迹与覆盖区域](docs/assets/core-traces.png)
+## 清扫效果
 
-图为[早期单轮轨迹](results/README.md#首页三图的轨迹来源)。后续[整图验收](results/gap-recovery-7a194fd/report.md)中，**7 轮清扫的 Gazebo 真值覆盖率均达到 90%**。
+![客厅、双房间和障碍岛的清扫轨迹示例，绿色为已覆盖区域，橙色为漏扫区域](docs/assets/core-traces.png)
 
-| 场景 | 验证内容 | 通过轮次 | 平均真值覆盖率 | 平均里程 | 平均用时 |
+在客厅、双房间和障碍岛三种场景下，机器人均达到了 **90% 的覆盖率目标**。覆盖率和里程根据 Gazebo 记录的实际轨迹计算。
+
+| 场景 | 清扫任务 | 运行次数 | 平均覆盖率 | 平均里程 | 平均用时 |
 |---|---|---:|---:|---:|---:|
-| [正式客厅](results/gap-recovery-7a194fd/living/summary.csv) | 家具绕行、补扫重规划 | 3/3 | **92.41%** | 45.46 m | 692.9 s |
-| [双房间](results/gap-recovery-7a194fd/double-010/summary.csv) | 穿越门洞、暂停与恢复 | 3/3 | **90.34%** | 13.84 m | 161.7 s |
-| [障碍岛](results/gap-recovery-7a194fd/islands/summary.csv) | 绕行三个独立障碍物 | 1/1 | **90.82%** | 11.03 m | 125.7 s |
+| 客厅 | 绕开家具，补扫家具之间的空隙 | 3 | **92.41%** | 45.46 m | 692.9 s |
+| 双房间 | 穿过门洞，清扫两个房间 | 3 | **90.34%** | 13.84 m | 161.7 s |
+| 障碍岛 | 绕行三个独立障碍物 | 1 | **90.82%** | 11.03 m | 125.7 s |
 
-[五图对照实验](results/README.md#覆盖策略与弓字形基线)中，两种策略均达到 90% 覆盖率。优化策略比弓字形基线**平均少走 22.6%**（20.09 m → 15.55 m）。
+## 系统架构
 
-## 核心实现
+![清扫任务管理、覆盖规划、Nav2 导航与运动控制](docs/assets/system-architecture.drawio.svg)
 
-- [覆盖规划](ros2_ws/src/robot_coverage_planner/src/coverage_plan.cpp)　搜索清扫带方向和起始偏移量，用 Wavefront 距离和 2-opt 优化补扫顺序。
-- [导航执行](ros2_ws/src/robot_cleaning_manager/src/waypoint_batcher.cpp)　根据转角和代价地图将航点分批发给 Nav2，急弯处切换为单点导航。
-- [任务管理](ros2_ws/src/robot_cleaning_manager/src/cleaning_task_manager.cpp)　通过 `CleanTask` Action 管理任务进度，[碰撞恢复](results/dynamic-f03ad76/report.md)后从被中断的航点继续。
-- [运动安全](ros2_ws/src/robot_motion_safety/src/cmd_vel_arbiter.cpp)　仲裁导航、沿边、遥控和脱困指令，急停或控制源失联时停车。
-
-![Gazebo 与 RViz2 清扫演示](docs/assets/sweeper-demo.gif)
+| 模块 | 功能 |
+|---|---|
+| [任务管理](ros2_ws/src/robot_cleaning_manager/src/cleaning_task_manager.cpp) | 通过 [`CleanTask` Action](ros2_ws/src/robot_cleaning_interfaces/action/CleanTask.action) 接收任务并反馈清扫进度，将当前航点和覆盖网格保存到检查点。 |
+| [覆盖规划](ros2_ws/src/robot_coverage_planner/src/coverage_plan.cpp) | 在可达区域内选择清扫带的方向和起点。用 Wavefront 计算补扫点之间的绕障距离，再用 2-opt 优化补扫顺序。 |
+| [导航执行](ros2_ws/src/robot_cleaning_manager/src/navigation_executor.cpp) | 将平滑路段的航点交给 Nav2 连续跟踪，急弯处切换到单点导航。发生碰撞时取消当前导航，脱困后继续执行未完成的航点。 |
+| [定位监控](ros2_ws/src/robot_cleaning_manager/src/localization_health_monitor.cpp) | 根据 AMCL 位姿协方差和 TF 更新时间判断定位状态。定位丢失时暂停清扫，冻结覆盖统计。 |
+| [运动控制](ros2_ws/src/robot_motion_safety/src/cmd_vel_arbiter.cpp) | 统一处理导航、沿边、遥控和脱困指令，收到急停信号或检测到控制指令超时时停车。 |
 
 ## 快速启动
 
-按[运行指南](docs/usage.md)完成编译，在仓库根目录打开两个终端。
+### 编译
+
+在 Ubuntu 24.04 上安装 ROS 2 Jazzy 和[项目依赖](docs/usage.md#安装依赖)，然后在仓库根目录执行。
 
 ```bash
-# 终端 1 · 启动客厅仿真和 RViz2
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --parallel-workers 3 \
+  --packages-up-to robot_sweeper_bringup oomwoo_gazebo oomwoo_sim_support
+```
+
+### 启动仿真
+
+```bash
 source install/setup.bash
 ros2 launch robot_sweeper_bringup sweeper.launch.py implementation:=cpp rviz:=true evaluate:=true
 ```
 
+### 开始清扫
+
+等待 Nav2 就绪，在仓库根目录打开另一个终端，发送整图清扫任务，目标覆盖率为 90%。
+
 ```bash
-# 终端 2 · 等待 Nav2 就绪后下发整图清扫任务
 source install/setup.bash
 ros2 action send_goal --feedback /cleaning/task robot_cleaning_interfaces/action/CleanTask \
   "{task_id: demo, mode: 0, target_coverage: 0.90}"
 ```
+
+终端会持续显示任务状态、覆盖率和航点进度。
+
+[运行与测试指南](docs/usage.md) · [导航架构](docs/coverage-nav2-architecture.md) · [实验数据](results/README.md)

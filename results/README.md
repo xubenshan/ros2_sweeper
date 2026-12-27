@@ -1,6 +1,6 @@
 # 清扫实验与验收记录
 
-[三张地图的清扫效果](../README.md#三张地图上的整图清扫) · [动态障碍回归](dynamic-f03ad76/report.md) · [覆盖规划基线](refactor-baseline-20261113/experiments/comparison.md) · [导航插件对照](coverage-direct-20261116/strict-ab/ab-report.md)
+[三张地图的清扫效果](../README.md#清扫效果) · [动态障碍回归](dynamic-f03ad76/report.md) · [覆盖规划基线](refactor-baseline-20261113/experiments/comparison.md) · [导航插件对照](coverage-direct-20261116/strict-ab/ab-report.md)
 
 ## 从场景找数据
 
