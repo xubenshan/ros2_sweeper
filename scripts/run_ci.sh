@@ -20,7 +20,7 @@ export MAKEFLAGS=-j2
 # Restrict discovery to avoid pulling simulation and hardware packages into the build.
 ci="$PWD/log/ci"
 core=(robot_cleaning_interfaces robot_cleaning_manager robot_coverage_planner
-      robot_motion_safety robot_sweeper_bringup)
+      robot_motion_safety robot_sweeper_bringup robot_cmw_bridge)
 sources=(ros2_ws/src/robot_* ros2_ws/src/oomwoo_ws/oomwoo-one)
 colcon --log-base "$ci/log" build --base-paths "${sources[@]}" \
   --build-base "$ci/build" --install-base "$ci/install" \
@@ -30,7 +30,7 @@ colcon --log-base "$ci/log" test --base-paths "${sources[@]}" \
   --build-base "$ci/build" --install-base "$ci/install" \
   --packages-select "${core[@]}" --return-code-on-test-failure --event-handlers console_direct+
 colcon test-result --test-result-base "$ci/build" --verbose
-python3 -m pytest -q scripts/test_benchmark.py
+python3 -m pytest -q scripts/test_benchmark.py scripts/test_cmw_monitor.py
 
 python3 scripts/verify_motion_safety.py
 python3 scripts/verify_estop.py

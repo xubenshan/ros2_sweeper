@@ -36,6 +36,8 @@
 | [定位监控](ros2_ws/src/robot_cleaning_manager/src/localization_health_monitor.cpp) | 根据 AMCL 位姿协方差和 TF 更新时间判断定位状态。定位丢失时暂停清扫，冻结覆盖统计。 |
 | [运动控制](ros2_ws/src/robot_motion_safety/src/cmd_vel_arbiter.cpp) | 统一处理导航、沿边、遥控和脱困指令，收到急停信号或检测到控制指令超时时停车。 |
 
+可选的 [CMW 清扫监测与记录](docs/cmw.md) 将清扫网格通过共享内存交给独立进程。实时监控与磁盘记录分别订阅同一份网格，可以[对照记录变慢时的监控延迟](results/cmw-grid-e53f57e/report.md)。默认启动不依赖 CMW。
+
 ## 快速启动
 
 ### 编译
